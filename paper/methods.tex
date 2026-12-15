@@ -1,0 +1,249 @@
+\section{Methods}\label{sec:methods}
+
+\input{fig_methods}
+
+A 4D acquisition is a sequence of $N$ volumetric images, or \emph{phases}, $\Img{0},\dots,\Img{N-1}$ at
+times $t_0,\dots,t_{N-1}$ over one period $\period$, on a shared spatial
+domain $\Dom\subset\mathbb{R}^3$ (notation in
+Appendix~\ref{app:notation}). A registration $\fix\to\mov$ maps a point $\pos$
+of the fixed phase $\Img{\fix}$ to $\warp(\pos)=\pos+\disp(\pos)$ in the moving
+phase $\Img{\mov}$, where $\disp$ is the displacement.
+
+\subsection{Baseline methods}\label{sec:registration}
+
+\subsubsection{IDIR}\label{sec:idir}
+
+IDIR~\cite{wolterinkImplicitNeuralRepresentations2022} represents the
+displacement of one pair by a SIREN $\net$ with three hidden layers of 256
+units: $\disppair{\pos}{\fix}{\mov}=\net_{\paramspair{\fix}{\mov}}(\pos)$. Its
+parameters $\paramspair{\fix}{\mov}$ are optimized for that pair alone by
+minimizing the loss
+\begin{equation}\label{eq:idir}
+  \mathcal{L}(\paramspair{\fix}{\mov}) =
+  \Lsim\big(\Img{\fix}(\pts_{\fix}),\, \Img{\mov}(\pts_{\fix} + \disppair{\pts_{\fix}}{\fix}{\mov})\big)
+  + \wreg\, \Reg(\disp_{\paramspair{\fix}{\mov}}),
+  \qquad \Lsim = -\NCC,
+\end{equation}
+where $\pts_{\fix}$ is a batch of points sampled in the fixed phase
+$\Img{\fix}$, at which images and displacements are evaluated pointwise; $\NCC$ is the global normalized
+cross-correlation over the batch; and $\Reg$ is a regularizer with
+weight $\wreg$. We run IDIR with its published regularizer, a bending
+penalty on the displacement's second derivatives, and, as IDIR$^\dagger$,
+with ccIDIR's balanced Jacobian loss, which penalizes growth and shrinkage
+equally: the single-INR control of~\cite{vanhartenRobustDeformableImage2024}
+(Appendix~\ref{app:implementation}).
+
+\subsubsection{ccIDIR}\label{sec:ccidir}
+
+ccIDIR~\cite{vanhartenRobustDeformableImage2024} trains a second INR for
+$\mov\to\fix$ jointly with the first, minimizing
+$\mathcal{L}(\paramspair{\fix}{\mov}) + \mathcal{L}(\paramspair{\mov}{\fix})
++ \wcyc\Lcyc$, where the cycle loss couples the two:
+\begin{equation}\label{eq:cyc}
+  \begin{split}
+  \Lcyc &=
+  \frac{1}{3|\pts_{\fix}|}\sum_{\pos\in\pts_{\fix}}
+  \big\|\disppair{\pos}{\fix}{\mov}
+  + \disppair{\pos + \disppair{\pos}{\fix}{\mov}}{\mov}{\fix}\big\|^2\\
+  &\mathrel{+} \frac{1}{3|\pts_{\mov}|}\sum_{\pos\in\pts_{\mov}}
+  \big\|\disppair{\pos}{\mov}{\fix}
+  + \disppair{\pos + \disppair{\pos}{\mov}{\fix}}{\fix}{\mov}\big\|^2.
+  \end{split}
+\end{equation}
+At inference, ccIDIR averages each transform with the inverse of the other
+(\emph{Taylor inference}), mapping $\pos$ to
+$\tfrac12\big[\warp_{\paramspair{\fix}{\mov}}(\pos)
++ \widetilde{\warp}{}^{-1}_{\paramspair{\mov}{\fix}}(\pos)\big]$ for
+$\fix\to\mov$, where $\widetilde{\warp}{}^{-1}_{\paramspair{\mov}{\fix}}$ is a
+second-order Taylor approximation of the inverse of
+$\warp_{\paramspair{\mov}{\fix}}$ about $\warp_{\paramspair{\fix}{\mov}}(\pos)$.
+
+\subsubsection{Temporal-IDIR}\label{sec:tidir}
+
+Temporal-IDIR~\cite{lowesTemporalPeriodicImage2026} replaces the per-pair INRs
+with one network $\net_{\params}(\pos;\,t_{\fix},t_{\mov})$ that takes the
+position and both phase times as inputs. Each time is encoded on the unit circle,
+making the network periodic in both times with period $\period$:
+\begin{equation}\label{eq:enc}
+  \enc(t) = \big[\sin(2\pi t/\period),\ \cos(2\pi t/\period)\big].
+\end{equation}
+The network remains a SIREN that outputs the displacement, but has five
+hidden layers of 512 units, a skip connection, and output weights
+initialized uniformly in $\pm10^{-3}$. The position $\pos$
+is concatenated with a harmonic positional encoding of each coordinate,
+$\penc(\pos) = [\sin(2^k\pos'),\ \cos(2^k\pos')]_{k=0}^{K-1}$ with
+$\pos' = (\pos+3)/2$.
+
+Training samples phases as well as positions: each point in a batch $\pts$ has
+its own fixed and moving phases, collected in $\fixs$ and $\movs$ with
+entries $\fix$ and $\mov$, and the NCC is pooled over the batch. End inspiration (EI) and end expiration (EE) are drawn six times as often as the
+other phases. The loss keeps $\Lsim$ and the balanced Jacobian regularizer, and adds a
+term on a warped signed distance channel computed from the lung masks. In place of the cycle
+loss, a chain loss compares three estimates of where a point $\pos$ of
+$\Img{\fix}$ lies in $\Img{\mov}$ (\figureref{fig:methods}b): the direct
+registration $\mathbf{y}=\pos+\dispt{\pos}{\fix}{\mov}$, and the ends
+$\mathbf{y}^{+}$ and $\mathbf{y}^{-}$ of the chains of consecutive-phase
+registrations from $\fix$ to $\mov$ forward and backward around the cycle.
+$\Lchain$ is the mean of $\|\mathbf{y}-\mathbf{y}^{+}\| +
+\|\mathbf{y}-\mathbf{y}^{-}\| + \|\mathbf{y}^{+}-\mathbf{y}^{-}\|$ over
+the batch, divided by 3.
+
+The learning rate, constant in the pairwise methods, is halved every 750
+steps.\footnote{This differs from the Temporal-IDIR paper, which states every
+1{,}000 steps; we follow the released code.}
+Taylor inference is as in ccIDIR, but takes both transforms from the one network
+and uses a first-order approximation. Temporal-IDIR$^\dagger$ drops the chain
+loss, as in the Temporal-IDIR paper's ablation, and is otherwise
+unchanged.
+
+\subsection{Datasets}\label{sec:datasets}
+
+We develop and tune ftIDIR on a public dataset of thoracic 4D CTs (ten
+subjects, ten phases each) with accompanying landmarks
+(DIR-Lab;~\citealp{castilloFrameworkEvaluationDeformable2009,castilloFourdimensionalDeformableImage2010}).
+After fixing the network architecture and training scheme, we test on a
+second public dataset of thoracic 4D CTs (six subjects, ten phases each), also
+with landmarks
+(POPI;~\citealp{vandemeulebrouckeSpatiotemporalMotionEstimation2011}), and on
+an in-house 4D CCTA dataset (seven subjects, 20 phases each) with
+segmentations predicted by a previously published
+model~\cite{vigneaultCardiacComputedTomography2025,vigneaultCardiacPlanePrediction2026}. Every method trains on the whole CCTA image; only
+Temporal-IDIR's signed distance term sees these labels, the same ones used
+for scoring, which could provide an advantage to this baseline. Details are provided in Appendix~\ref{app:datasets}.
+
+\subsection{Evaluation}\label{sec:evaluation}
+
+\paragraph{Lung CT.} Landmark error is the mean distance between propagated
+and annotated landmarks. Phases other than EI and EE are named by their
+percentage of the respiratory cycle. We report five measures:
+\begin{enumerate}[nosep, leftmargin=*, label=(\roman*)]
+  \item \emph{Direct}: $\mathrm{EI}\to\mathrm{EE}$, the standard DIR-Lab measure.
+  \item \emph{Tracked forward}: $\mathrm{EI}\to10\%\to\cdots\to\mathrm{EE}$,
+    carrying (i)'s landmarks phase by phase.
+  \item \emph{Tracked reverse}: $\mathrm{EI}\to90\%\to\cdots\to\mathrm{EE}$,
+    analogous to (ii).
+  \item \emph{Exhalation}: EI to each phase between EI and EE (all DIR-Lab; POPI cases 1--3).
+  \item \emph{Inhalation}: EI to each phase after EE (POPI cases 1--3 only).
+\end{enumerate}
+Folding is the percentage of lung voxels with $\det J\le0$, the Jacobian
+determinant from central differences on the voxel grid, averaged over the
+registrations between EI and every other phase, in both directions.
+
+\paragraph{CCTA.} The end-diastolic (ED) labels are carried to the
+end-systolic (ES) phase, directly and tracked, and directly to every other phase.
+They are scored by Dice and the 95th-percentile Hausdorff distance (HD95),
+averaged over six structures: the four chambers, the myocardium, and the
+aortic root (Appendix~\ref{app:ccta_structures}). Folding is the
+percentage of voxels with $\det J\le0$ in the heart mask dilated by
+10\,mm, averaged as on the lungs but from ED. Appendix~\ref{app:smoothness} adds consecutive phases and the SD of
+$\log\det J$.
+
+Each method is trained once (seed 42) with the same settings on every
+dataset: ftIDIR's as chosen on DIR-Lab, and the baselines' as published
+(Appendix~\ref{app:implementation}). Every measure uses each method's own inference, Taylor inference for ccIDIR
+and both Temporal-IDIRs included. Training time is per subject. A time-conditioned network registers all
+$N(N-1)/2$ phase pairs, in both directions, in one training; a pairwise
+method needs a network (pair) for each. An analysis rarely needs every pair,
+so we charge the pairwise methods only the $2N-3$ pairs our measures use (17 on
+the lung data, 37 on CCTA): from EI (or ED) to every other phase, and the
+remaining consecutive pairs around the cycle. Each pair is trained in both
+directions, and a method's time is its median time per pair times $2N-3$
+(Appendix~\ref{app:timing}). Baselines are compared with ftIDIR by paired
+$t$-tests over subjects, with Holm correction over the baselines within each
+measure ($p<0.05$).
+
+\subsection{Greedy forward selection}\label{sec:selection}
+
+We build ftIDIR from a minimal base network by greedy forward
+selection~\cite{guyonIntroductionVariableFeature2003} on DIR-Lab. The base
+is a SIREN of IDIR's shape that takes $\pos$ and both time encodings
+(\equationref{eq:enc}) and outputs the displacement directly, trained by the
+similarity loss alone for 10{,}000 steps at a constant learning rate of $10^{-4}$. We investigate 14
+candidate features: eight taken from Temporal-IDIR (harmonic
+positional encoding, skip connection, $5\times512$ network, output-weight
+initialization, step learning-rate schedule, 6:1 phase weights, chain loss,
+and signed distance loss), two from ccIDIR (cycle and balanced Jacobian losses), and
+four of our own, defined for the base network
+$\net_{\params}(\pos;\,t_{\fix},t_{\mov})$:
+
+\begin{enumerate}[nosep, leftmargin=*, label=(\roman*)]
+  \item \emph{Exact identity} ensures $\dispt{\pos}{\fix}{\fix}\equiv0$ by
+  taking the displacement as a difference of network outputs
+  $\outt{\pos}{\fix}{\mov}$:
+  \begin{equation}\label{eq:disp}
+    \dispt{\pos}{\fix}{\mov} = \outt{\pos}{\fix}{\mov} - \outt{\pos}{\fix}{\fix}.
+  \end{equation}
+  \item An \emph{annealed positional encoding}, as in
+  Nerfies~\cite{parkNerfiesDeformableNeural2021} and
+  BARF~\cite{linBARFBundleAdjustingNeural2021}, allows the network to fit a smooth
+  displacement first: as the annealing progress $s$ rises linearly from 0 to 1
+  over the first half of training, each frequency $k$ of $\penc$ is faded in
+  over $s\in[k/K,\,(k+1)/K]$, its weight rising from 0 to 1 along a half
+  cosine.
+  \item A \emph{cosine schedule}~\cite{loshchilovSGDRStochasticGradient2017}
+  decays the learning rate to zero along a half cosine.
+  \item A \emph{centered Jacobian loss} applies ccIDIR's balanced Jacobian
+  loss, $\det J + 1/\det J - 2$ with $\det J$ clipped to $[0.1, 10]$,
+  to $\det J/r$, where $r=V_{\mov}/V_{\fix}$ is
+  the volume ratio between the two phases of the lung containing $\pos$, from
+  the lung masks; the loss is then lowest at that lung's volume change rather
+  than at $\det J=1$.
+\end{enumerate}
+
+On the one network, ccIDIR's cycle loss (\equationref{eq:cyc})
+needs only one direction per point, as the network gives both directions
+and $(\fix,\mov)$ is drawn in either order:
+\begin{equation}\label{eq:cyc_t}
+  \Lcyc = \frac{1}{3|\pts|}\sum_{\pos\in\pts}
+  \big\|\dispt{\pos}{\fix}{\mov}
+  + \dispt{\pos + \dispt{\pos}{\fix}{\mov}}{\mov}{\fix}\big\|^2.
+\end{equation}
+
+At each step, every remaining feature is added to the current model (the
+base plus the features selected so far) and trained with one seed. Its score
+is the change in landmark error from the current model, which is trained with
+three seeds and averaged over them, taken over the four DIR-Lab measures
+(i--iv of \sectionref{sec:evaluation}). A
+feature is eligible if it does not worsen the direct measure. The step
+selects the eligible feature with the lowest score if its 95\% interval
+over cases excludes zero; variants of one feature, such as two
+learning-rate schedules, remain candidates until one is selected.
+Temporal-IDIR's 6:1 phase weights are tested alongside the other features
+but are not eligible, since they use knowledge of which phases are
+evaluated. Selection halts once the best score improves by under 0.05\,mm.
+
+\subsection{Tuning}\label{sec:tuning}
+
+Greedy selection optimizes accuracy alone; we then tune the selected network
+for speed and freedom from folding by fixed criteria. A setting is \emph{feasible} if it is fold-free
+(folded voxels below 0.001\% on average and 0.01\% in every case) and
+within a small accuracy margin (mean score and direct measure each at most
+0.05\,mm worse than
+the selection). The fastest feasible setting is chosen, unless one at
+most $1.5\times$ slower improves the score by 0.05\,mm with a 95\% interval over
+cases that excludes zero. Stages tune the cycle loss's weight and schedule
+(constant, or ramped up linearly over training), the learning rate and steps,
+and the network's size and $\omega$, each from the previous pick. Taylor
+inference, first- or second-order, is then kept only if it improves the final
+pick's score by the selection's rule. Further details, including how ties are
+defined and broken, are given in Appendix~\ref{app:hparams}.
+
+\subsection{Fast Temporal-IDIR (Ours)}\label{sec:ftidir}
+
+ftIDIR, the result of greedy selection and tuning on DIR-Lab
+(\sectionref{sec:outcome}), is a SIREN of IDIR's size that takes $\pos$, its
+annealed positional encoding, and both time encodings, and outputs the
+displacement with an exact identity (\equationref{eq:disp}). It is trained
+with a cosine schedule on phase pairs drawn uniformly from all $N^2$ to
+minimize
+\begin{equation}\label{eq:ftidir}
+  \mathcal{L}(\params) =
+  \Lsim\big(\Img{\fixs}(\pts),\,
+  \Img{\movs}(\pts + \dispt{\pts}{\fixs}{\movs})\big)
+  + \tau\wcyc\Lcyc,
+\end{equation}
+where $\tau$, the fraction of training done, ramps the cycle loss
+(\equationref{eq:cyc_t}). Like Temporal-IDIR, it registers every pair with one
+network and pools the NCC over phase pairs; unlike it, it has no skip
+connection, output initialization, phase weights, signed distance, chain, or
+Jacobian loss, or Taylor inference.

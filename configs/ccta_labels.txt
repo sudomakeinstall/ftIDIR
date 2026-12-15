@@ -1,0 +1,24 @@
+################################################
+# ITK-SNAP Label Description File
+# File format:
+# IDX   -R-  -G-  -B-  -A--  VIS MSH  LABEL
+# Fields:
+#    IDX:   Zero-based index
+#    -R-:   Red color component (0..255)
+#    -G-:   Green color component (0..255)
+#    -B-:   Blue color component (0..255)
+#    -A-:   Label transparency (0.00 .. 1.00)
+#    VIS:   Label visibility (0 or 1)
+#    MSH:   Label mesh visibility (0 or 1)
+#  LABEL:   Label description
+################################################
+    0     0    0    0        0  0  0    "Bkg"
+    1   255   38    0        1  1  0    "Myo"
+    2   255  147    0        1  1  0    "LA"
+    3   255  251    0        1  1  0    "LVOT"
+    4   142  250    0        1  1  0    "RA"
+    5     0  253  255        1  1  0    "RV"
+    6     0  150  255        1  1  0    "LV"
+    7     4   51  255        1  1  0    "AAo"
+    8   148   55  255        1  1  0    "TB"
+    9   255   64  255        1  1  0    "Root"

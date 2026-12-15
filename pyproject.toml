@@ -1,0 +1,65 @@
+[project]
+name = "ftidir"
+version = "0.1.0"
+description = "Fast Temporal-IDIR: time-conditioned implicit deformable image registration"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+dependencies = [
+    "itk>=5.4.7",
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.3",
+    "nvidia-ml-py>=13.615.71",
+    "pydantic>=2.13.5",
+    "pydantic-settings>=2.15.0",
+    "scipy>=1.18.1",
+    "tomlkit>=0.15.1",
+    "torch>=2.14.0",
+    "tqdm>=4.70.1",
+]
+
+[project.scripts]
+ftidir-register = "ftidir.cli.register:main"
+ftidir-infer = "ftidir.cli.infer:main"
+ftidir-register-sequence = "ftidir.cli.sequence:main"
+ftidir-study = "ftidir.cli.study:main"
+ftidir-aggregate = "ftidir.cli.aggregate:main"
+ftidir-surface = "ftidir.cli.surface:main"
+ftidir-consistency = "ftidir.cli.consistency:main"
+
+[build-system]
+requires = ["uv_build>=0.10,<0.11"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.1.1",
+    "ruff>=0.16.9",
+]
+prepare = [
+    "lungmask>=0.2.22",
+]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu126" }
+
+[[tool.uv.index]]
+name = "pytorch-cu126"
+url = "https://download.pytorch.org/whl/cu126"
+explicit = true
+
+[tool.ruff]
+line-length = 88
+src = ["src", "tests", "."]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "NPY"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["ftidir", "experiments", "tests"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+filterwarnings = ["ignore:builtin type .* has no __module__ attribute:DeprecationWarning"]

@@ -1,0 +1,58 @@
+\section{Introduction}
+
+Implicit neural representations (INRs) model a signal as a continuous function of its
+coordinates, typically parameterized by a multilayer perceptron (MLP). INRs were
+popularized in 3D shape
+modeling~\cite{parkDeepSDFLearningContinuous2019,meschederOccupancyNetworksLearning2019,chenLearningImplicitFields2019}.
+Early INRs struggled to represent high-frequency signals due to spectral
+bias~\cite{rahamanSpectralBiasNeural2019}, a limitation later addressed by positional
+encoding (PE) of the
+coordinates~\cite{mildenhallNeRFRepresentingScenes2020,tancikFourierFeaturesLet2020}
+and by periodic activation functions, as in sinusoidal representation networks
+\citep[SIRENs;][]{sitzmannImplicitNeuralRepresentations2020}.
+
+More recently, \citet{wolterinkImplicitNeuralRepresentations2022} proposed
+implicit deformable image registration (IDIR), in which a SIREN is
+optimized to represent the displacement field between two images.
+Cycle-consistent IDIR (ccIDIR) was subsequently
+proposed~\cite{vanhartenRobustDeformableImage2024}, in which forward and reverse
+networks are optimized jointly, with a penalty on the round-trip error. IDIR
+has also been applied across the heartbeat in cardiac computed tomography
+angiography (CCTA), one network per frame pair, with a signed distance
+similarity term for the
+myocardium~\cite{lowesImplicitNeuralRepresentations2025}. Velocity-field
+INRs~\cite{garziaNeuralFieldsContinuous2025,qiuSTNeRPSpatialTemporal2025}
+represent a whole sequence with one network, but register each phase only to a
+single reference phase, so other pairs require composing integrated
+deformations; their authors report about 25 and 48\,min of optimization per
+sequence. Most recently, Temporal-IDIR~\cite{lowesTemporalPeriodicImage2026}
+instead represents the displacement between any two phases of a sequence
+directly with a single network, by
+supplying the fixed and moving phase times as additional network inputs.
+Temporal-IDIR also departs from ccIDIR in several other ways, including
+replacing the cycle loss with a chain loss (their ``temporal consistency
+loss''), adding a
+signed distance similarity term, oversampling the end-inspiration and
+end-expiration phases, harmonic PE, a larger network, and a step learning-rate
+schedule over four times as many steps. Of these, only the chain loss is
+ablated. Its quantitative evaluation covers only the first half of the
+cycle, and its hyperparameters are chosen on the evaluation dataset, without
+external validation. Finally, the authors report 12.5\,min of optimization per
+4D CT, without comparison to the training times of prior methods. What each
+design choice contributes to accuracy across the entire sequence, or costs in
+training time, therefore remains unclear.
+
+In this work, we propose Fast Temporal-IDIR (ftIDIR), a time-conditioned INR
+that, like Temporal-IDIR, registers every phase pair of a sequence with one
+network. Following objective criteria, we build it from a minimal base by
+greedy forward selection, which adds an annealed PE, an exact identity for each
+phase mapped to itself, and a cosine learning-rate schedule, and then tune it
+for speed and freedom from folding. Like prior work, we design and tune on
+DIR-Lab 4D lung
+CT~\cite{castilloFrameworkEvaluationDeformable2009,castilloFourdimensionalDeformableImage2010};
+unlike it, we then test ftIDIR, unchanged, on two held-out datasets: POPI 4D
+lung CT~\cite{vandemeulebrouckeSpatiotemporalMotionEstimation2011} and in-house
+CCTA. On both, ftIDIR is never significantly
+less accurate than Temporal-IDIR, folds less, and trains
+\val{popi/speedup}$\times$ (POPI) and \val{ccta/speedup}$\times$ (cardiac)
+faster.

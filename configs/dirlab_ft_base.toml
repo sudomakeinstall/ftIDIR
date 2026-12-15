@@ -1,0 +1,34 @@
+# The base of the greedy selection (experiments/search/greedy.py).
+
+[io]
+img = "~/datasets/DIR-LAB/prepared/case1/image.nii.gz"
+mask = "~/datasets/DIR-LAB/prepared/case1/mask/{frame}.nii.gz"
+labels = "~/datasets/DIR-LAB/prepared/case1/mask/{frame}.nii.gz"
+landmarks = { extreme = "~/datasets/DIR-LAB/prepared/case1/landmarks/extreme/{frame}.csv", sampled = "~/datasets/DIR-LAB/prepared/case1/landmarks/sampled/{frame}.csv" }
+landmarks_physical = true
+landmarks_snap = true
+eval_pairs = [[0, 1], [0, 2], [0, 3], [0, 4], [0, 5]]
+out_dir = "~/projects/2027-midl/dirlab"
+
+[registration.network]
+layers = [7, 256, 256, 256, 3]
+time_encoding = "periodic"
+time_omega = 1.0
+displacement = "direct"
+
+[registration.train]
+epochs = 10000
+batch_size = 15000
+seed = 42
+
+[registration.regularization]
+jacobian = false
+# The weight of the greedy candidates that turn the Jacobian loss on
+alpha_jacobian = 5e-3
+
+[registration.cycle]
+alpha = 0
+
+[inference]
+mode = "forward"
+save_full_images = true

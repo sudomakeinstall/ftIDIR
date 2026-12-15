@@ -1,0 +1,133 @@
+# Variant of dirlab_study.toml: Temporal-IDIR without its chain loss
+# (Lowes et al., Table 2).
+
+out_dir = "~/projects/2027-midl/dirlab"
+overrides = ["--inference.keep_full_images", "false"]
+
+[io]
+# The 12-bit CT range of DIR-Lab and POPI; in the cardiac CTA, only metal
+# artefacts and noise beyond the field of view fall outside it
+intensity_clip = [-1024, 3071]
+landmarks_physical = true
+landmarks_snap = true
+
+[[subjects]]
+name = "case1"
+reference_frames = [0]
+tracking = true
+
+[subjects.io]
+img = "~/datasets/DIR-LAB/prepared/case1/image.nii.gz"
+mask = "~/datasets/DIR-LAB/prepared/case1/mask/{frame}.nii.gz"
+labels = "~/datasets/DIR-LAB/prepared/case1/mask/{frame}.nii.gz"
+landmarks = { extreme = "~/datasets/DIR-LAB/prepared/case1/landmarks/extreme/{frame}.csv", sampled = "~/datasets/DIR-LAB/prepared/case1/landmarks/sampled/{frame}.csv" }
+
+[[subjects]]
+name = "case2"
+reference_frames = [0]
+tracking = true
+
+[subjects.io]
+img = "~/datasets/DIR-LAB/prepared/case2/image.nii.gz"
+mask = "~/datasets/DIR-LAB/prepared/case2/mask/{frame}.nii.gz"
+labels = "~/datasets/DIR-LAB/prepared/case2/mask/{frame}.nii.gz"
+landmarks = { extreme = "~/datasets/DIR-LAB/prepared/case2/landmarks/extreme/{frame}.csv", sampled = "~/datasets/DIR-LAB/prepared/case2/landmarks/sampled/{frame}.csv" }
+
+[[subjects]]
+name = "case3"
+reference_frames = [0]
+tracking = true
+
+[subjects.io]
+img = "~/datasets/DIR-LAB/prepared/case3/image.nii.gz"
+mask = "~/datasets/DIR-LAB/prepared/case3/mask/{frame}.nii.gz"
+labels = "~/datasets/DIR-LAB/prepared/case3/mask/{frame}.nii.gz"
+landmarks = { extreme = "~/datasets/DIR-LAB/prepared/case3/landmarks/extreme/{frame}.csv", sampled = "~/datasets/DIR-LAB/prepared/case3/landmarks/sampled/{frame}.csv" }
+
+[[subjects]]
+name = "case4"
+reference_frames = [0]
+tracking = true
+
+[subjects.io]
+img = "~/datasets/DIR-LAB/prepared/case4/image.nii.gz"
+mask = "~/datasets/DIR-LAB/prepared/case4/mask/{frame}.nii.gz"
+labels = "~/datasets/DIR-LAB/prepared/case4/mask/{frame}.nii.gz"
+landmarks = { extreme = "~/datasets/DIR-LAB/prepared/case4/landmarks/extreme/{frame}.csv", sampled = "~/datasets/DIR-LAB/prepared/case4/landmarks/sampled/{frame}.csv" }
+
+[[subjects]]
+name = "case5"
+reference_frames = [0]
+tracking = true
+
+[subjects.io]
+img = "~/datasets/DIR-LAB/prepared/case5/image.nii.gz"
+mask = "~/datasets/DIR-LAB/prepared/case5/mask/{frame}.nii.gz"
+labels = "~/datasets/DIR-LAB/prepared/case5/mask/{frame}.nii.gz"
+landmarks = { extreme = "~/datasets/DIR-LAB/prepared/case5/landmarks/extreme/{frame}.csv", sampled = "~/datasets/DIR-LAB/prepared/case5/landmarks/sampled/{frame}.csv" }
+
+[[subjects]]
+name = "case6"
+reference_frames = [0]
+tracking = true
+
+[subjects.io]
+img = "~/datasets/DIR-LAB/prepared/case6/image.nii.gz"
+mask = "~/datasets/DIR-LAB/prepared/case6/mask/{frame}.nii.gz"
+labels = "~/datasets/DIR-LAB/prepared/case6/mask/{frame}.nii.gz"
+landmarks = { extreme = "~/datasets/DIR-LAB/prepared/case6/landmarks/extreme/{frame}.csv", sampled = "~/datasets/DIR-LAB/prepared/case6/landmarks/sampled/{frame}.csv" }
+
+[[subjects]]
+name = "case7"
+reference_frames = [0]
+tracking = true
+
+[subjects.io]
+img = "~/datasets/DIR-LAB/prepared/case7/image.nii.gz"
+mask = "~/datasets/DIR-LAB/prepared/case7/mask/{frame}.nii.gz"
+labels = "~/datasets/DIR-LAB/prepared/case7/mask/{frame}.nii.gz"
+landmarks = { extreme = "~/datasets/DIR-LAB/prepared/case7/landmarks/extreme/{frame}.csv", sampled = "~/datasets/DIR-LAB/prepared/case7/landmarks/sampled/{frame}.csv" }
+
+[[subjects]]
+name = "case8"
+reference_frames = [0]
+tracking = true
+
+[subjects.io]
+img = "~/datasets/DIR-LAB/prepared/case8/image.nii.gz"
+mask = "~/datasets/DIR-LAB/prepared/case8/mask/{frame}.nii.gz"
+labels = "~/datasets/DIR-LAB/prepared/case8/mask/{frame}.nii.gz"
+landmarks = { extreme = "~/datasets/DIR-LAB/prepared/case8/landmarks/extreme/{frame}.csv", sampled = "~/datasets/DIR-LAB/prepared/case8/landmarks/sampled/{frame}.csv" }
+
+[[subjects]]
+name = "case9"
+reference_frames = [0]
+tracking = true
+
+[subjects.io]
+img = "~/datasets/DIR-LAB/prepared/case9/image.nii.gz"
+mask = "~/datasets/DIR-LAB/prepared/case9/mask/{frame}.nii.gz"
+labels = "~/datasets/DIR-LAB/prepared/case9/mask/{frame}.nii.gz"
+landmarks = { extreme = "~/datasets/DIR-LAB/prepared/case9/landmarks/extreme/{frame}.csv", sampled = "~/datasets/DIR-LAB/prepared/case9/landmarks/sampled/{frame}.csv" }
+
+[[subjects]]
+name = "case10"
+reference_frames = [0]
+tracking = true
+
+[subjects.io]
+img = "~/datasets/DIR-LAB/prepared/case10/image.nii.gz"
+mask = "~/datasets/DIR-LAB/prepared/case10/mask/{frame}.nii.gz"
+labels = "~/datasets/DIR-LAB/prepared/case10/mask/{frame}.nii.gz"
+landmarks = { extreme = "~/datasets/DIR-LAB/prepared/case10/landmarks/extreme/{frame}.csv", sampled = "~/datasets/DIR-LAB/prepared/case10/landmarks/sampled/{frame}.csv" }
+
+[[methods]]
+name = "temporal_idir_weighted_taylor_chain_0"
+kind = "sequence"
+config = "configs/dirlab_temporal_idir.toml"
+overrides = [
+  "--registration.train.frame_weights", "[6, 1, 1, 1, 1, 6, 1, 1, 1, 1]",
+  "--inference.mode", "cycle",
+  "--inference.taylor_order", "1",
+  "--registration.chain.alpha", "0",
+]

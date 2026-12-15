@@ -1,0 +1,27 @@
+# ccIDIR's DIR-Lab setting on one DIR-Lab frame pair (T00 -> T50).
+
+[io]
+img_source = "~/datasets/DIR-LAB/prepared/case1/image.nii.gz"
+img_target = "~/datasets/DIR-LAB/prepared/case1/image.nii.gz"
+img_source_frame = 0
+img_target_frame = 5
+mask_source = "~/datasets/DIR-LAB/prepared/case1/mask/0.nii.gz"
+mask_target = "~/datasets/DIR-LAB/prepared/case1/mask/5.nii.gz"
+labels_source = "~/datasets/DIR-LAB/prepared/case1/mask/0.nii.gz"
+labels_target = "~/datasets/DIR-LAB/prepared/case1/mask/5.nii.gz"
+landmarks = { extreme = "~/datasets/DIR-LAB/prepared/case1/landmarks/extreme/5.csv" }
+landmarks_source = { extreme = "~/datasets/DIR-LAB/prepared/case1/landmarks/extreme/0.csv" }
+landmarks_physical = true
+landmarks_snap = true
+out_dir = "~/projects/2027-midl/dirlab"
+
+[registration.train]
+epochs = 2500
+seed = 42
+
+[registration.cycle]
+alpha = 1e-3
+alpha_ramp = false
+
+[inference]
+save_full_images = true

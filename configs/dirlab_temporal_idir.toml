@@ -1,0 +1,47 @@
+# Temporal-IDIR (Lowes et al., MLMI 2025) in its published DIR-Lab setting.
+
+[io]
+img = "~/datasets/DIR-LAB/prepared/case1/image.nii.gz"
+mask = "~/datasets/DIR-LAB/prepared/case1/mask/{frame}.nii.gz"
+labels = "~/datasets/DIR-LAB/prepared/case1/mask/{frame}.nii.gz"
+landmarks = { extreme = "~/datasets/DIR-LAB/prepared/case1/landmarks/extreme/{frame}.csv", sampled = "~/datasets/DIR-LAB/prepared/case1/landmarks/sampled/{frame}.csv" }
+landmarks_physical = true
+landmarks_snap = true
+eval_pairs = [[0, 1], [0, 2], [0, 3], [0, 4], [0, 5]]
+out_dir = "~/projects/2027-midl/dirlab"
+
+[registration.network]
+layers = [7, 512, 512, 512, 512, 512, 3]
+time_encoding = "periodic"
+time_omega = 1.0
+displacement = "direct"
+position_frequencies = 6
+skip_connection = true
+output_init = "small"
+
+[registration.optim]
+schedule = "step"
+step_every = 750
+step_gamma = 0.5
+
+[registration.train]
+epochs = 10000
+batch_size = 15000
+seed = 42
+
+[registration.regularization]
+alpha_jacobian = 5e-3
+
+[registration.cycle]
+alpha = 0
+
+[registration.chain]
+alpha = 1e-2
+
+[registration.distance]
+alpha = 5e-2
+clip_mm = 50
+
+[inference]
+mode = "forward"
+save_full_images = true

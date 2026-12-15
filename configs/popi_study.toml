@@ -1,0 +1,153 @@
+# Every method on POPI; Temporal-IDIR's 6:1 frame weights are per case, as
+# expiration is phase 60 in case 1 and 50 otherwise.
+
+out_dir = "~/projects/2027-midl/popi"
+overrides = ["--inference.keep_full_images", "false"]
+
+[io]
+# The 12-bit CT range of DIR-Lab and POPI; in the cardiac CTA, only metal
+# artefacts and noise beyond the field of view fall outside it
+intensity_clip = [-1024, 3071]
+landmarks_physical = true
+landmarks_snap = false
+
+[[subjects]]
+name = "case1"
+reference_frames = [0]
+paired_frames = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+tracking = true
+
+[subjects.method_overrides]
+temporal_idir_weighted_taylor = [
+  "--registration.train.frame_weights", "[6, 1, 1, 1, 1, 1, 6, 1, 1, 1]",
+]
+
+[subjects.io]
+img = "~/datasets/POPI/prepared/case1/image.nii.gz"
+mask = "~/datasets/POPI/prepared/case1/mask/{frame}.nii.gz"
+labels = "~/datasets/POPI/prepared/case1/mask/{frame}.nii.gz"
+landmarks = { extreme = "~/datasets/POPI/prepared/case1/landmarks/extreme/{frame}.csv", sampled = "~/datasets/POPI/prepared/case1/landmarks/sampled/{frame}.csv" }
+
+[[subjects]]
+name = "case2"
+reference_frames = [0]
+paired_frames = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+tracking = true
+
+[subjects.method_overrides]
+temporal_idir_weighted_taylor = [
+  "--registration.train.frame_weights", "[6, 1, 1, 1, 1, 6, 1, 1, 1, 1]",
+]
+
+[subjects.io]
+img = "~/datasets/POPI/prepared/case2/image.nii.gz"
+mask = "~/datasets/POPI/prepared/case2/mask/{frame}.nii.gz"
+labels = "~/datasets/POPI/prepared/case2/mask/{frame}.nii.gz"
+landmarks = { extreme = "~/datasets/POPI/prepared/case2/landmarks/extreme/{frame}.csv", sampled = "~/datasets/POPI/prepared/case2/landmarks/sampled/{frame}.csv" }
+
+[[subjects]]
+name = "case3"
+reference_frames = [0]
+paired_frames = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+tracking = true
+
+[subjects.method_overrides]
+temporal_idir_weighted_taylor = [
+  "--registration.train.frame_weights", "[6, 1, 1, 1, 1, 6, 1, 1, 1, 1]",
+]
+
+[subjects.io]
+img = "~/datasets/POPI/prepared/case3/image.nii.gz"
+mask = "~/datasets/POPI/prepared/case3/mask/{frame}.nii.gz"
+labels = "~/datasets/POPI/prepared/case3/mask/{frame}.nii.gz"
+landmarks = { extreme = "~/datasets/POPI/prepared/case3/landmarks/extreme/{frame}.csv", sampled = "~/datasets/POPI/prepared/case3/landmarks/sampled/{frame}.csv" }
+
+[[subjects]]
+name = "case4"
+reference_frames = [0]
+paired_frames = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+tracking = true
+
+[subjects.method_overrides]
+temporal_idir_weighted_taylor = [
+  "--registration.train.frame_weights", "[6, 1, 1, 1, 1, 6, 1, 1, 1, 1]",
+]
+
+[subjects.io]
+img = "~/datasets/POPI/prepared/case4/image.nii.gz"
+mask = "~/datasets/POPI/prepared/case4/mask/{frame}.nii.gz"
+labels = "~/datasets/POPI/prepared/case4/mask/{frame}.nii.gz"
+landmarks = { extreme = "~/datasets/POPI/prepared/case4/landmarks/extreme/{frame}.csv" }
+
+[[subjects]]
+name = "case5"
+reference_frames = [0]
+paired_frames = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+tracking = true
+
+[subjects.method_overrides]
+temporal_idir_weighted_taylor = [
+  "--registration.train.frame_weights", "[6, 1, 1, 1, 1, 6, 1, 1, 1, 1]",
+]
+
+[subjects.io]
+img = "~/datasets/POPI/prepared/case5/image.nii.gz"
+mask = "~/datasets/POPI/prepared/case5/mask/{frame}.nii.gz"
+labels = "~/datasets/POPI/prepared/case5/mask/{frame}.nii.gz"
+landmarks = { extreme = "~/datasets/POPI/prepared/case5/landmarks/extreme/{frame}.csv" }
+
+[[subjects]]
+name = "case6"
+reference_frames = [0]
+paired_frames = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+tracking = true
+
+[subjects.method_overrides]
+temporal_idir_weighted_taylor = [
+  "--registration.train.frame_weights", "[6, 1, 1, 1, 1, 6, 1, 1, 1, 1]",
+]
+
+[subjects.io]
+img = "~/datasets/POPI/prepared/case6/image.nii.gz"
+mask = "~/datasets/POPI/prepared/case6/mask/{frame}.nii.gz"
+labels = "~/datasets/POPI/prepared/case6/mask/{frame}.nii.gz"
+landmarks = { extreme = "~/datasets/POPI/prepared/case6/landmarks/extreme/{frame}.csv" }
+
+[[methods]]
+name = "pairwise_idir"
+kind = "pairwise"
+config = "configs/dirlab_pair.toml"
+overrides = [
+  "--registration.cycle.alpha", "0",
+  "--inference.mode", "forward",
+]
+
+[[methods]]
+name = "pairwise_cc"
+kind = "pairwise"
+config = "configs/dirlab_pair.toml"
+
+[[methods]]
+name = "temporal_idir_weighted_taylor"
+kind = "sequence"
+config = "configs/dirlab_temporal_idir.toml"
+overrides = [
+  "--inference.mode", "cycle",
+  "--inference.taylor_order", "1",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+]
+
+[[methods]]
+name = "ftidir"
+kind = "sequence"
+config = "configs/ftidir.toml"

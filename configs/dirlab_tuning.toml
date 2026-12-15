@@ -1,0 +1,882 @@
+# Tuning on DIR-Lab by experiments/search/tuning.py, under its objective rule,
+# with every stage's grid up front.
+# Generated; do not edit by hand.
+# Run: uv run python -m experiments.search.tuning configs/dirlab_tuning.toml
+
+out_dir = "~/projects/2027-midl/dirlab"
+overrides = [
+  "--inference.keep_full_images", "false",
+]
+
+[io]
+# The 12-bit CT range of DIR-Lab and POPI; in the cardiac CTA, only metal
+# artefacts and noise beyond the field of view fall outside it
+intensity_clip = [-1024, 3071]
+landmarks_physical = true
+landmarks_snap = true
+
+[[subjects]]
+name = "case1"
+reference_frames = [0]
+paired_frames = [1, 2, 3, 4, 5]
+
+[subjects.io]
+img = "~/datasets/DIR-LAB/prepared/case1/image.nii.gz"
+mask = "~/datasets/DIR-LAB/prepared/case1/mask/{frame}.nii.gz"
+labels = "~/datasets/DIR-LAB/prepared/case1/mask/{frame}.nii.gz"
+landmarks = { extreme = "~/datasets/DIR-LAB/prepared/case1/landmarks/extreme/{frame}.csv", sampled = "~/datasets/DIR-LAB/prepared/case1/landmarks/sampled/{frame}.csv" }
+
+[[subjects]]
+name = "case2"
+reference_frames = [0]
+paired_frames = [1, 2, 3, 4, 5]
+
+[subjects.io]
+img = "~/datasets/DIR-LAB/prepared/case2/image.nii.gz"
+mask = "~/datasets/DIR-LAB/prepared/case2/mask/{frame}.nii.gz"
+labels = "~/datasets/DIR-LAB/prepared/case2/mask/{frame}.nii.gz"
+landmarks = { extreme = "~/datasets/DIR-LAB/prepared/case2/landmarks/extreme/{frame}.csv", sampled = "~/datasets/DIR-LAB/prepared/case2/landmarks/sampled/{frame}.csv" }
+
+[[subjects]]
+name = "case3"
+reference_frames = [0]
+paired_frames = [1, 2, 3, 4, 5]
+
+[subjects.io]
+img = "~/datasets/DIR-LAB/prepared/case3/image.nii.gz"
+mask = "~/datasets/DIR-LAB/prepared/case3/mask/{frame}.nii.gz"
+labels = "~/datasets/DIR-LAB/prepared/case3/mask/{frame}.nii.gz"
+landmarks = { extreme = "~/datasets/DIR-LAB/prepared/case3/landmarks/extreme/{frame}.csv", sampled = "~/datasets/DIR-LAB/prepared/case3/landmarks/sampled/{frame}.csv" }
+
+[[subjects]]
+name = "case4"
+reference_frames = [0]
+paired_frames = [1, 2, 3, 4, 5]
+
+[subjects.io]
+img = "~/datasets/DIR-LAB/prepared/case4/image.nii.gz"
+mask = "~/datasets/DIR-LAB/prepared/case4/mask/{frame}.nii.gz"
+labels = "~/datasets/DIR-LAB/prepared/case4/mask/{frame}.nii.gz"
+landmarks = { extreme = "~/datasets/DIR-LAB/prepared/case4/landmarks/extreme/{frame}.csv", sampled = "~/datasets/DIR-LAB/prepared/case4/landmarks/sampled/{frame}.csv" }
+
+[[subjects]]
+name = "case5"
+reference_frames = [0]
+paired_frames = [1, 2, 3, 4, 5]
+
+[subjects.io]
+img = "~/datasets/DIR-LAB/prepared/case5/image.nii.gz"
+mask = "~/datasets/DIR-LAB/prepared/case5/mask/{frame}.nii.gz"
+labels = "~/datasets/DIR-LAB/prepared/case5/mask/{frame}.nii.gz"
+landmarks = { extreme = "~/datasets/DIR-LAB/prepared/case5/landmarks/extreme/{frame}.csv", sampled = "~/datasets/DIR-LAB/prepared/case5/landmarks/sampled/{frame}.csv" }
+
+[[subjects]]
+name = "case6"
+reference_frames = [0]
+paired_frames = [1, 2, 3, 4, 5]
+
+[subjects.io]
+img = "~/datasets/DIR-LAB/prepared/case6/image.nii.gz"
+mask = "~/datasets/DIR-LAB/prepared/case6/mask/{frame}.nii.gz"
+labels = "~/datasets/DIR-LAB/prepared/case6/mask/{frame}.nii.gz"
+landmarks = { extreme = "~/datasets/DIR-LAB/prepared/case6/landmarks/extreme/{frame}.csv", sampled = "~/datasets/DIR-LAB/prepared/case6/landmarks/sampled/{frame}.csv" }
+
+[[subjects]]
+name = "case7"
+reference_frames = [0]
+paired_frames = [1, 2, 3, 4, 5]
+
+[subjects.io]
+img = "~/datasets/DIR-LAB/prepared/case7/image.nii.gz"
+mask = "~/datasets/DIR-LAB/prepared/case7/mask/{frame}.nii.gz"
+labels = "~/datasets/DIR-LAB/prepared/case7/mask/{frame}.nii.gz"
+landmarks = { extreme = "~/datasets/DIR-LAB/prepared/case7/landmarks/extreme/{frame}.csv", sampled = "~/datasets/DIR-LAB/prepared/case7/landmarks/sampled/{frame}.csv" }
+
+[[subjects]]
+name = "case8"
+reference_frames = [0]
+paired_frames = [1, 2, 3, 4, 5]
+
+[subjects.io]
+img = "~/datasets/DIR-LAB/prepared/case8/image.nii.gz"
+mask = "~/datasets/DIR-LAB/prepared/case8/mask/{frame}.nii.gz"
+labels = "~/datasets/DIR-LAB/prepared/case8/mask/{frame}.nii.gz"
+landmarks = { extreme = "~/datasets/DIR-LAB/prepared/case8/landmarks/extreme/{frame}.csv", sampled = "~/datasets/DIR-LAB/prepared/case8/landmarks/sampled/{frame}.csv" }
+
+[[subjects]]
+name = "case9"
+reference_frames = [0]
+paired_frames = [1, 2, 3, 4, 5]
+
+[subjects.io]
+img = "~/datasets/DIR-LAB/prepared/case9/image.nii.gz"
+mask = "~/datasets/DIR-LAB/prepared/case9/mask/{frame}.nii.gz"
+labels = "~/datasets/DIR-LAB/prepared/case9/mask/{frame}.nii.gz"
+landmarks = { extreme = "~/datasets/DIR-LAB/prepared/case9/landmarks/extreme/{frame}.csv", sampled = "~/datasets/DIR-LAB/prepared/case9/landmarks/sampled/{frame}.csv" }
+
+[[subjects]]
+name = "case10"
+reference_frames = [0]
+paired_frames = [1, 2, 3, 4, 5]
+
+[subjects.io]
+img = "~/datasets/DIR-LAB/prepared/case10/image.nii.gz"
+mask = "~/datasets/DIR-LAB/prepared/case10/mask/{frame}.nii.gz"
+labels = "~/datasets/DIR-LAB/prepared/case10/mask/{frame}.nii.gz"
+landmarks = { extreme = "~/datasets/DIR-LAB/prepared/case10/landmarks/extreme/{frame}.csv", sampled = "~/datasets/DIR-LAB/prepared/case10/landmarks/sampled/{frame}.csv" }
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_cycle_1e-3"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.cycle.alpha", "1e-3",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_cycle_1e-2"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.cycle.alpha", "1e-2",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_cycle_1e-2_ramp"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.cycle.alpha", "1e-2",
+  "--registration.cycle.alpha_ramp", "true",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_cycle_3e-2"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.cycle.alpha", "3e-2",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_cycle_3e-2_ramp"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.cycle.alpha", "3e-2",
+  "--registration.cycle.alpha_ramp", "true",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_cycle_1e-1_constant"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.cycle.alpha", "1e-1",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_cycle_1e-1"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.cycle.alpha", "1e-1",
+  "--registration.cycle.alpha_ramp", "true",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_cycle_3e-1_ramp"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.cycle.alpha", "3e-1",
+  "--registration.cycle.alpha_ramp", "true",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_cycle_1_ramp"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.cycle.alpha", "1",
+  "--registration.cycle.alpha_ramp", "true",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_cycle_3e-2_lr3e-4_steps5k"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.cycle.alpha", "3e-2",
+  "--registration.optim.lr", "3e-4",
+  "--registration.train.epochs", "5000",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_cycle_3e-2_lr3e-4_steps3k"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.cycle.alpha", "3e-2",
+  "--registration.optim.lr", "3e-4",
+  "--registration.train.epochs", "3000",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_cycle_3e-2_lr3e-4_steps2k"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.cycle.alpha", "3e-2",
+  "--registration.optim.lr", "3e-4",
+  "--registration.train.epochs", "2000",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_cycle_3e-2_lr5e-4_steps5k"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.cycle.alpha", "3e-2",
+  "--registration.optim.lr", "5e-4",
+  "--registration.train.epochs", "5000",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_cycle_3e-2_lr5e-4_steps3k"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.cycle.alpha", "3e-2",
+  "--registration.optim.lr", "5e-4",
+  "--registration.train.epochs", "3000",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_cycle_3e-2_lr5e-4_steps2k"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.cycle.alpha", "3e-2",
+  "--registration.optim.lr", "5e-4",
+  "--registration.train.epochs", "2000",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_cycle_3e-2_ramp_lr3e-4_steps5k"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.cycle.alpha", "3e-2",
+  "--registration.cycle.alpha_ramp", "true",
+  "--registration.optim.lr", "3e-4",
+  "--registration.train.epochs", "5000",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_cycle_3e-2_ramp_lr3e-4_steps3k"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.cycle.alpha", "3e-2",
+  "--registration.cycle.alpha_ramp", "true",
+  "--registration.optim.lr", "3e-4",
+  "--registration.train.epochs", "3000",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_cycle_3e-2_ramp_lr3e-4_steps2k"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.cycle.alpha", "3e-2",
+  "--registration.cycle.alpha_ramp", "true",
+  "--registration.optim.lr", "3e-4",
+  "--registration.train.epochs", "2000",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_cycle_3e-2_ramp_lr5e-4_steps5k"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.cycle.alpha", "3e-2",
+  "--registration.cycle.alpha_ramp", "true",
+  "--registration.optim.lr", "5e-4",
+  "--registration.train.epochs", "5000",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_cycle_3e-2_ramp_lr5e-4_steps3k"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.cycle.alpha", "3e-2",
+  "--registration.cycle.alpha_ramp", "true",
+  "--registration.optim.lr", "5e-4",
+  "--registration.train.epochs", "3000",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_cycle_3e-2_ramp_lr5e-4_steps2k"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.cycle.alpha", "3e-2",
+  "--registration.cycle.alpha_ramp", "true",
+  "--registration.optim.lr", "5e-4",
+  "--registration.train.epochs", "2000",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_cycle_1e-1_lr3e-4_steps5k"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.cycle.alpha", "1e-1",
+  "--registration.cycle.alpha_ramp", "true",
+  "--registration.optim.lr", "3e-4",
+  "--registration.train.epochs", "5000",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_cycle_1e-1_lr3e-4_steps3k"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.cycle.alpha", "1e-1",
+  "--registration.cycle.alpha_ramp", "true",
+  "--registration.optim.lr", "3e-4",
+  "--registration.train.epochs", "3000",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_cycle_1e-1_lr3e-4_steps2k"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.cycle.alpha", "1e-1",
+  "--registration.cycle.alpha_ramp", "true",
+  "--registration.optim.lr", "3e-4",
+  "--registration.train.epochs", "2000",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_cycle_1e-1_lr5e-4_steps5k"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.cycle.alpha", "1e-1",
+  "--registration.cycle.alpha_ramp", "true",
+  "--registration.optim.lr", "5e-4",
+  "--registration.train.epochs", "5000",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_cycle_1e-1_lr5e-4_steps3k"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.cycle.alpha", "1e-1",
+  "--registration.cycle.alpha_ramp", "true",
+  "--registration.optim.lr", "5e-4",
+  "--registration.train.epochs", "3000",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_cycle_1e-1_lr5e-4_steps2k"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.cycle.alpha", "1e-1",
+  "--registration.cycle.alpha_ramp", "true",
+  "--registration.optim.lr", "5e-4",
+  "--registration.train.epochs", "2000",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_cycle_3e-1_ramp_lr3e-4_steps5k"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.cycle.alpha", "3e-1",
+  "--registration.cycle.alpha_ramp", "true",
+  "--registration.optim.lr", "3e-4",
+  "--registration.train.epochs", "5000",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_cycle_3e-1_ramp_lr3e-4_steps3k"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.cycle.alpha", "3e-1",
+  "--registration.cycle.alpha_ramp", "true",
+  "--registration.optim.lr", "3e-4",
+  "--registration.train.epochs", "3000",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_cycle_3e-1_ramp_lr3e-4_steps2k"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.cycle.alpha", "3e-1",
+  "--registration.cycle.alpha_ramp", "true",
+  "--registration.optim.lr", "3e-4",
+  "--registration.train.epochs", "2000",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_cycle_3e-1_ramp_lr5e-4_steps5k"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.cycle.alpha", "3e-1",
+  "--registration.cycle.alpha_ramp", "true",
+  "--registration.optim.lr", "5e-4",
+  "--registration.train.epochs", "5000",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_cycle_3e-1_ramp_lr5e-4_steps3k"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.cycle.alpha", "3e-1",
+  "--registration.cycle.alpha_ramp", "true",
+  "--registration.optim.lr", "5e-4",
+  "--registration.train.epochs", "3000",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_cycle_3e-1_ramp_lr5e-4_steps2k"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.cycle.alpha", "3e-1",
+  "--registration.cycle.alpha_ramp", "true",
+  "--registration.optim.lr", "5e-4",
+  "--registration.train.epochs", "2000",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_cycle_1e-1_lr3e-4_steps5k_3x256_omega16"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.cycle.alpha", "1e-1",
+  "--registration.cycle.alpha_ramp", "true",
+  "--registration.optim.lr", "3e-4",
+  "--registration.train.epochs", "5000",
+  "--registration.network.layers", "[7, 256, 256, 256, 3]",
+  "--registration.network.omega", "16",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_cycle_1e-1_lr3e-4_steps5k_3x256_omega64"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.cycle.alpha", "1e-1",
+  "--registration.cycle.alpha_ramp", "true",
+  "--registration.optim.lr", "3e-4",
+  "--registration.train.epochs", "5000",
+  "--registration.network.layers", "[7, 256, 256, 256, 3]",
+  "--registration.network.omega", "64",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_cycle_1e-1_lr3e-4_steps5k_3x128_omega32"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.cycle.alpha", "1e-1",
+  "--registration.cycle.alpha_ramp", "true",
+  "--registration.optim.lr", "3e-4",
+  "--registration.train.epochs", "5000",
+  "--registration.network.layers", "[7, 128, 128, 128, 3]",
+  "--registration.network.omega", "32",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_cycle_1e-1_lr3e-4_steps5k_3x128_omega64"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.cycle.alpha", "1e-1",
+  "--registration.cycle.alpha_ramp", "true",
+  "--registration.optim.lr", "3e-4",
+  "--registration.train.epochs", "5000",
+  "--registration.network.layers", "[7, 128, 128, 128, 3]",
+  "--registration.network.omega", "64",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_cycle_1e-1_lr3e-4_steps5k_3x128_omega128"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.cycle.alpha", "1e-1",
+  "--registration.cycle.alpha_ramp", "true",
+  "--registration.optim.lr", "3e-4",
+  "--registration.train.epochs", "5000",
+  "--registration.network.layers", "[7, 128, 128, 128, 3]",
+  "--registration.network.omega", "128",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_cycle_1e-1_lr3e-4_steps5k_2x256_omega32"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.cycle.alpha", "1e-1",
+  "--registration.cycle.alpha_ramp", "true",
+  "--registration.optim.lr", "3e-4",
+  "--registration.train.epochs", "5000",
+  "--registration.network.layers", "[7, 256, 256, 3]",
+  "--registration.network.omega", "32",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_cycle_1e-1_lr3e-4_steps5k_2x256_omega64"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.cycle.alpha", "1e-1",
+  "--registration.cycle.alpha_ramp", "true",
+  "--registration.optim.lr", "3e-4",
+  "--registration.train.epochs", "5000",
+  "--registration.network.layers", "[7, 256, 256, 3]",
+  "--registration.network.omega", "64",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_cycle_1e-1_lr3e-4_steps5k_seed43"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.cycle.alpha", "1e-1",
+  "--registration.cycle.alpha_ramp", "true",
+  "--registration.optim.lr", "3e-4",
+  "--registration.train.epochs", "5000",
+  "--registration.train.seed", "43",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_cycle_1e-1_lr3e-4_steps5k_seed44"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.cycle.alpha", "1e-1",
+  "--registration.cycle.alpha_ramp", "true",
+  "--registration.optim.lr", "3e-4",
+  "--registration.train.epochs", "5000",
+  "--registration.train.seed", "44",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_cycle_1e-1_lr5e-4_steps5k_seed43"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.cycle.alpha", "1e-1",
+  "--registration.cycle.alpha_ramp", "true",
+  "--registration.optim.lr", "5e-4",
+  "--registration.train.epochs", "5000",
+  "--registration.train.seed", "43",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_cycle_1e-1_lr5e-4_steps5k_seed44"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.cycle.alpha", "1e-1",
+  "--registration.cycle.alpha_ramp", "true",
+  "--registration.optim.lr", "5e-4",
+  "--registration.train.epochs", "5000",
+  "--registration.train.seed", "44",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_cycle_1e-1_lr3e-4_steps5k_taylor_1"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.cycle.alpha", "1e-1",
+  "--registration.cycle.alpha_ramp", "true",
+  "--registration.optim.lr", "3e-4",
+  "--registration.train.epochs", "5000",
+  "--inference.mode", "cycle",
+  "--inference.taylor_order", "1",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_cycle_1e-1_lr3e-4_steps5k_taylor_1_seed43"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.cycle.alpha", "1e-1",
+  "--registration.cycle.alpha_ramp", "true",
+  "--registration.optim.lr", "3e-4",
+  "--registration.train.epochs", "5000",
+  "--inference.mode", "cycle",
+  "--inference.taylor_order", "1",
+  "--registration.train.seed", "43",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_cycle_1e-1_lr3e-4_steps5k_taylor_1_seed44"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.cycle.alpha", "1e-1",
+  "--registration.cycle.alpha_ramp", "true",
+  "--registration.optim.lr", "3e-4",
+  "--registration.train.epochs", "5000",
+  "--inference.mode", "cycle",
+  "--inference.taylor_order", "1",
+  "--registration.train.seed", "44",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_cycle_1e-1_lr3e-4_steps5k_taylor_2"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.cycle.alpha", "1e-1",
+  "--registration.cycle.alpha_ramp", "true",
+  "--registration.optim.lr", "3e-4",
+  "--registration.train.epochs", "5000",
+  "--inference.mode", "cycle",
+  "--inference.taylor_order", "2",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_cycle_1e-1_lr3e-4_steps5k_taylor_2_seed43"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.cycle.alpha", "1e-1",
+  "--registration.cycle.alpha_ramp", "true",
+  "--registration.optim.lr", "3e-4",
+  "--registration.train.epochs", "5000",
+  "--inference.mode", "cycle",
+  "--inference.taylor_order", "2",
+  "--registration.train.seed", "43",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_cycle_1e-1_lr3e-4_steps5k_taylor_2_seed44"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.cycle.alpha", "1e-1",
+  "--registration.cycle.alpha_ramp", "true",
+  "--registration.optim.lr", "3e-4",
+  "--registration.train.epochs", "5000",
+  "--inference.mode", "cycle",
+  "--inference.taylor_order", "2",
+  "--registration.train.seed", "44",
+]

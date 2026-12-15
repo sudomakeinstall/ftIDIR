@@ -1,0 +1,61 @@
+\documentclass{midl}
+
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, calc, decorations.pathreplacing}
+\input{notation}
+% Numbers written by experiments/numbers/paper.py, quoted with \val{<key>};
+% an undefined key prints as ??key?? and warns
+\newcommand{\defvalue}[2]{\expandafter\def\csname value@#1\endcsname{#2}}
+\newcommand{\val}[1]{\ifcsname value@#1\endcsname\csname value@#1\endcsname
+  \else\textbf{??#1??}\GenericWarning{}{Undefined value #1}\fi}
+\InputIfFileExists{numbers/dirlab}{}{}
+\InputIfFileExists{numbers/popi}{}{}
+\InputIfFileExists{numbers/ccta}{}{}
+\InputIfFileExists{numbers/energy}{}{}
+\InputIfFileExists{numbers/stock-clock}{}{}
+\jmlrvolume{-- Under Review}
+\jmlryear{2027}
+\jmlrworkshop{Full Paper -- MIDL 2027 submission}
+\editors{Under Review for MIDL 2027}
+
+\title[Fast Temporal-IDIR]{Fast 4D Image Registration with Time-Conditioned Implicit Neural Representations}
+
+\midlauthor{\Name{Davis Marc Vigneault\nametag{$^{1}$}} \orcid{0000-0003-3798-9812} \Email{dvigne01@stanford.edu}\\
+\addr $^{1}$ Stanford University, Stanford, CA, USA \AND
+\Name{Nina Maria Kerschbaumer\nametag{$^{1}$}} \orcid{0009-0004-4372-6984} \Email{nkersch@stanford.edu}\\
+\Name{Charles Sillett\nametag{$^{1}$}} \orcid{0000-0003-2930-7818} \Email{csillett@stanford.edu}\\
+\Name{Gabriel Mistelbauer\nametag{$^{1}$}} \orcid{0000-0003-2333-5404} \Email{gmistelb@stanford.edu}\\
+\Name{Veit Sandfort\nametag{$^{1,2}$}} \orcid{0000-0001-7218-9306} \Email{veit.sandfort@gmail.com}\\
+\addr $^{2}$ Veterans Affairs Palo Alto Health Care System, Palo Alto, CA, USA \AND
+\Name{Dominik Fleischmann\nametag{$^{1}$}} \orcid{0000-0003-0715-0952} \Email{d.fleischmann@stanford.edu}
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+\input{abstract}
+\end{abstract}
+
+\begin{keywords}
+    Implicit Neural Representation, Deformable Image Registration
+\end{keywords}
+
+\input{introduction}
+\input{methods}
+\input{results}
+\input{discussion}
+
+\clearpage
+\midlacknowledgments{The workstation and GPU used in this work were purchased with a grant from the Etta K. Moskowitz Foundation (DV).}
+
+\bibliography{references}
+
+\clearpage
+\appendix
+\input{appendix}
+
+\end{document}

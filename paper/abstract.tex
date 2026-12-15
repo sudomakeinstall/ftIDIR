@@ -1,0 +1,40 @@
+Registration with implicit neural representations (INRs), originally proposed
+for image pairs as implicit deformable image registration (IDIR), has been
+extended to image sequences; one such extension, Temporal-IDIR, conditions a
+single displacement-field network on time. However,
+Temporal-IDIR's network is large (five hidden layers of 512 units) and slow to
+optimize, and the contributions of its individual design features to accuracy
+and training time have not been systematically investigated. We build Fast
+Temporal-IDIR (ftIDIR), a time-conditioned INR, up from a minimal base by
+greedy forward selection with objective rules, then tune it for speed
+and minimal folding within a small accuracy margin. For design and tuning, we use a
+public 4D lung CT dataset (DIR-Lab; 10 subjects). We test ftIDIR on two held-out
+datasets: a second public 4D lung CT dataset (POPI; \val{popi/subjects}
+subjects) and an in-house 4D cardiac computed tomography angiography (CCTA)
+dataset (\val{ccta/subjects}
+subjects). Our network (three hidden layers of 256 units; 0.14\,M vs 1.1\,M
+parameters) trains in \val{popi/ftidir/time} per subject on POPI and
+\val{ccta/ftidir/time} on CCTA, versus \val{popi/temporal/time} and
+\val{ccta/temporal/time} for Temporal-IDIR (\val{popi/speedup}$\times$ and
+\val{ccta/speedup}$\times$ faster). On POPI, our landmark error between end
+inspiration and end expiration does not differ significantly from
+Temporal-IDIR's (\val{popi/ftidir/extreme} vs \val{popi/temporal/extreme}\,mm)
+and is significantly lower when the landmarks are tracked through
+consecutive phases (\val{popi/ftidir/forward} vs
+\val{popi/temporal/forward}\,mm). On CCTA, ours achieves a
+higher mean Dice than Temporal-IDIR for labels propagated from end diastole to
+end systole (\val{ccta/ftidir/forward} vs \val{ccta/temporal/forward}),
+significantly so when they are tracked through consecutive phases but not when
+they are registered directly, and a
+significantly lower 95th-percentile Hausdorff distance when registered
+directly (\val{ccta/ftidir/hd95} vs \val{ccta/temporal/hd95}\,mm). Without
+its chain loss, Temporal-IDIR is still \val{popi/speedup-no-chain}$\times$
+slower than ours. In
+the worst subject, the percentage of folded voxels is lower than
+Temporal-IDIR's on both POPI (\val{popi/ftidir/folded-worst} vs
+\val{popi/temporal/folded-worst}) and CCTA
+(\val{ccta/ftidir/folded-worst} vs \val{ccta/temporal/folded-worst}).
+Thus, ftIDIR is never significantly less accurate than Temporal-IDIR on
+either held-out dataset, and is significantly more accurate on several
+measures, at a fraction of its training time and with less folding.
+Code is available at \url{https://github.com/sudomakeinstall/ftIDIR}.

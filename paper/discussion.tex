@@ -1,0 +1,61 @@
+\section{Discussion}\label{sec:discussion}
+
+We built ftIDIR, a time-conditioned INR for 4D registration, by objective
+feature selection and tuning on one public lung dataset, and tested it
+unchanged on a second public lung dataset and on a private CCTA dataset with
+twice as many phases. On both, it is never significantly less
+accurate than Temporal-IDIR, folds less, and trains
+\val{popi/speedup}--\val{ccta/speedup}$\times$ faster.
+
+Speed matters clinically because an INR, unlike a trained registration
+network, is optimized anew for every study. ftIDIR registers every phase pair
+of a study in under a minute (\val{popi/ftidir/time} on POPI,
+\val{ccta/ftidir/time} on CCTA), so its results can be ready when the study is
+interpreted. Its shorter runtime also lowers compute costs, and it draws less
+power (\val{popi/ftidir/gpu-watts} vs \val{popi/temporal/gpu-watts}\,W on the
+GPU for Temporal-IDIR); the two compound, so it uses
+\val{popi/energy-ratio}--\val{ccta/energy-ratio}$\times$ less energy per
+study, with a correspondingly smaller environmental footprint
+(Appendix~\ref{app:timing}). As every method samples a fixed number of points
+per step, ftIDIR's time was the same on every subject, and its power on both
+datasets, whatever the image size or number of phases; Temporal-IDIR's grew
+from \val{popi/temporal/time} on POPI to \val{ccta/temporal/time} on CCTA, as
+its chain loss steps through every phase.
+
+ftIDIR's fields are also nearly free of folding: in the worst subject,
+\val{popi/ftidir/folded-worst} of voxels fold on POPI and
+\val{ccta/ftidir/folded-worst} on CCTA, against
+\val{popi/temporal/folded-worst} and \val{ccta/temporal/folded-worst} for
+Temporal-IDIR. A folded field maps tissue onto itself and cannot be inverted,
+so measures derived from its Jacobian, such as local volume change in the
+lungs or myocardial strain, are unreliable where it folds. ftIDIR achieves this
+without any explicit regularization of its Jacobian, through its cycle loss
+(Appendix~\ref{app:hparams}): a fold maps many points to one, which no
+reverse map can undo.
+
+ftIDIR keeps Temporal-IDIR's central idea, one time-conditioned network for
+every phase pair, but drops most of its other features: its large network,
+skip connection, output-weight initialization, chain loss, Jacobian loss,
+and signed distance term were never selected; its phase weights were ineligible and
+would not have been selected; and its Taylor inference did not improve
+accuracy. The speedup comes from what ftIDIR drops: the chain loss, its largest
+single cost; the Jacobian and signed distance losses; and a network
+$8\times$ smaller, trained for half the steps. The chain loss costs Temporal-IDIR
+\val{popi/chain-cost}$\times$ its time on POPI's 10 phases and
+\val{ccta/chain-cost}$\times$ on CCTA's 20; without it, Temporal-IDIR
+trains in \val{popi/temporal-no-chain/time} on both, still
+\val{popi/speedup-no-chain}$\times$ ftIDIR's time. At the stock GPU clock, the
+speedups grow, to \val{popi/stock-clock/speedup}$\times$ on POPI and \val{ccta/stock-clock/speedup}$\times$ on CCTA on one subject each
+(Appendix~\ref{app:timing}).
+
+Our study has several limitations. The held-out datasets are small, and each method was trained on them with a single
+seed. The CCTA data are in-house, with automatic labels. Greedy selection adds one feature at a
+time, so it can miss features that help only in combination. Finally, we
+compared ftIDIR only with other displacement-field INRs; classical and
+learning-based registration, and velocity-field sequence
+INRs~\cite{garziaNeuralFieldsContinuous2025,qiuSTNeRPSpatialTemporal2025},
+which have no public code, are left to future work.
+
+In summary, ftIDIR registers every phase pair of a 4D study in under a
+minute, with nearly fold-free fields and no significant loss of accuracy, and
+settings chosen on one lung dataset carried over unchanged to cardiac CT.

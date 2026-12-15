@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pth
+.pytest_cache/
+.ruff_cache/
+configs/private/
+build/
+literature/
+assets/private/
+runs/

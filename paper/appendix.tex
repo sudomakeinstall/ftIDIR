@@ -1,0 +1,404 @@
+\section{Notation}\label{app:notation}
+
+\begin{table}[htbp]
+\floatconts
+  {tab:notation}%
+  {\caption{Notation. Bold symbols are vectors.}}%
+  {\small\begin{tabular}{ll}
+  \toprule
+  Symbol & Meaning\\
+  \midrule
+  $\Dom\subset\mathbb{R}^3$ & spatial domain shared by all phases\\
+  $\pos=(x_1,x_2,x_3)\in\Dom$ & a point, in voxel coordinates scaled to $[-1,1]$\\
+  $\Img{0},\dots,\Img{N-1}:\Dom\to\mathbb{R}$ & phases of the sequence\\
+  $t_0,\dots,t_{N-1}$ & times of the $N$ phases\\
+  $\period$ & period of the sequence\\
+  $\fix,\mov$ & fixed and moving phase indices\\
+  $\pts_{\fix}\subset\Dom$ & batch of points sampled in $\Img{\fix}$\\
+  $\pts\subset\Dom$ & batch of points, each with its own pair $(\fix,\mov)$\\
+  $\fixs,\movs$ & fixed and moving phases of each point in $\pts$\\
+  $\disp$ & displacement, from $\Img{\fix}$ to $\Img{\mov}$\\
+  $\warp(\pos)=\pos+\disp(\pos)$ & transform, mapping points of $\Img{\fix}$ to $\Img{\mov}$\\
+  $\det J$ & Jacobian determinant of the transform\\
+  $r=V_{\mov}/V_{\fix}$ & volume ratio of the lung containing $\pos$, from its masks in $\mov$ and $\fix$\\
+  $\net_{\params}$ & INR with parameters $\params$, input encodings included:\\
+  & pairwise $\net_{\params}(\pos)$ or time-conditioned $\net_{\params}(\pos;\,t_{\fix},t_{\mov})$\\
+  $\paramspair{\fix}{\mov}$ & parameters of the pairwise INR of $(\fix,\mov)$\\
+  $\disppair{\pos}{\fix}{\mov}$ & pairwise displacement\\
+  $\outt{\pos}{\fix}{\mov}$ & time-conditioned network output, the displacement up to an offset\\
+  $\dispt{\pos}{\fix}{\mov}$ & time-conditioned displacement, one $\params$ for all pairs\\
+  $\enc(t)$ & periodic time encoding\\
+  $\penc(\pos)$ & harmonic positional encoding\\
+  $K$ & number of positional encoding frequencies, $2^k$ for $k=0,\dots,K-1$\\
+  $s$ & annealing progress of the positional encoding, 0 to 1\\
+  $\omega$ & SIREN frequency\\
+  $\mathcal{L}$ & training loss\\
+  $\Lsim=-\NCC$ & similarity loss, global normalized cross-correlation over the batch\\
+  $\Lcyc$ & cycle loss\\
+  $\Lchain$ & chain loss of Temporal-IDIR\\
+  $\Reg$ & regularizer\\
+  $\wreg$, $\wcyc$ & regularization and cycle weights\\
+  $\tau$ & fraction of training done\\
+  \bottomrule
+  \end{tabular}}
+\end{table}
+
+\FloatBarrier
+\section{Datasets}\label{app:datasets}
+
+Both lung datasets have two sets of landmarks: a \emph{two-phase} set, at
+EI and EE, which Direct and the tracked measures use, and a \emph{4D} set,
+on further phases, which Exhalation and Inhalation use.
+
+\paragraph{DIR-Lab.}
+The phases are 0\%, \ldots, 90\% of the respiratory cycle (DIR-Lab's T00,
+\ldots, T90), from EI (0\%) through EE (50\%) and back; slices are $256^2$ or $512^2$ at 0.97--1.16\,mm and
+2.5\,mm apart. The two-phase set has 300 landmarks per case. The 4D set, 75
+landmarks per case on 0\%, \ldots, 50\%, overlaps it in a case-dependent share (548 of 750). We
+therefore evaluate EE on the two-phase set alone and the 4D set on
+10\%, \ldots, 40\%.
+
+\paragraph{POPI.}
+Slices are $512^2$ at 0.78--1.17\,mm and 2\,mm apart. EE is 60\% in
+case 1 and 50\% otherwise. The two-phase set has 100--113
+landmarks per case; the 4D set, in cases 1--3 only, has 100 on every phase. POPI's landmarks are
+physical points, so only DIR-Lab's propagated landmarks, as in IDIR, are
+rounded to voxels.
+
+\paragraph{CCTA.}
+The \val{ccta/subjects} subjects are patients who underwent clinically
+indicated outpatient CCTA, collected retrospectively under an IRB-approved
+protocol with a waiver of informed consent. They were scanned on a
+photon-counting CT (NAEOTOM Alpha, Siemens Healthineers) with retrospective
+ECG gating and ECG-based tube current modulation, so that some phases are
+noisier than others, and reconstructed at 20 phases ($\period=20$), 0\%,
+\ldots, 95\% of the R--R interval; slices are $512^2$ at \val{ccta/pixel-mm}\,mm and
+\val{ccta/slice-mm}\,mm apart, \val{ccta/slices} slices (\val{ccta/extent-mm}\,mm). Each phase is segmented automatically into nine structures
+(Appendix~\ref{app:ccta_structures}) by a previously published
+method~\cite{vigneaultCardiacComputedTomography2025,vigneaultCardiacPlanePrediction2026},
+without manual correction. ED is phase 0 and ES the phase of
+smallest left-ventricular volume in the labels. Training covers the whole image, as a
+heart mask derived from the labels would favor Dice; only Temporal-IDIR's
+signed distance channel uses the labels, all structures as one.
+
+\FloatBarrier
+\section{Implementation}\label{app:implementation}
+
+\paragraph{Shared.}
+All methods share the same images, clipped to $[-1024, 3071]$\,HU, and, on
+the lung data, the same lung masks, predicted by lungmask
+0.2.22 (R231)~\cite{hofmanningerAutomaticLungSegmentation2020}. They are
+predicted on every phase, without reference to the landmarks, so the
+centered Jacobian loss, which uses them, meets the eligibility rule
+(\sectionref{sec:selection}), which bars only knowledge of which phases are
+evaluated. Every method
+samples training points anew at every step and uses a SIREN with $\omega=32$ on voxel coordinates scaled to $[-1,1]$,
+Adam~\cite{kingmaAdamMethodStochastic2015}, and seeded deterministic training. Cycle losses
+are in mm and the chain loss in scaled coordinates. All methods were trained
+on one workstation running Ubuntu 24.04 (Linux 6.9), with a 16-core Intel
+Core i7-13700K, 64\,GB of RAM, and one NVIDIA RTX 4090 (24\,GB; driver
+555.58), using Python 3.12.6, PyTorch 2.14.0 (CUDA 12.6, cuDNN 9.10.2),
+NumPy 2.5.3, SciPy 1.18.1, and ITK 5.4.7, with all dependencies pinned in
+the code's lock file (Appendix~\ref{app:timing}).
+
+\paragraph{ftIDIR.}
+The network takes $\pos$, $\penc(\pos)$ at $K=6$, and both time encodings
+with $\period=10$ phases, 20 on CCTA (143{,}619 parameters, against
+133{,}379 per pairwise INR). It samples 15{,}000 points per step from the union of the
+lung masks over phases, or on CCTA from the whole image, each with its own phase pair drawn independently, so that $1/N$ of points
+have $\fix=\mov$; these are kept, and the exact identity makes their
+displacement zero. It trains for 5{,}000 steps from a learning rate of
+$3\cdot10^{-4}$, with the cycle loss at $\wcyc=0.1$, ramped. It infers with
+the network directly. Before tuning, it trained for 10{,}000 steps from
+$10^{-4}$ without the cycle loss.
+
+\paragraph{Pairwise baselines.}
+IDIR and ccIDIR train each evaluated pair in both directions, charged as
+$2N-3$ pairs (Appendix~\ref{app:timing}), sampling 10{,}000 points per direction from the fixed phase's
+lung mask, or on CCTA from the whole image, for 2{,}500 steps at a learning rate of $10^{-4}$ with the balanced
+Jacobian loss at $\wreg=0.05$ and, for ccIDIR, the cycle loss at
+$\wcyc=10^{-3}$, as published~\cite{vanhartenRobustDeformableImage2024}.
+IDIR$^\dagger$ is ccIDIR without its cycle loss and Taylor inference, the
+single-INR control of~\cite{vanhartenRobustDeformableImage2024}. IDIR
+replaces its balanced Jacobian loss with the bending penalty of IDIR's
+published DIR-Lab results~\cite{wolterinkImplicitNeuralRepresentations2022},
+at its published weight, and is otherwise the same. A single INR fails (mean
+landmark error over 2\,mm) in 2.4\% of runs with the bending penalty and
+8.3\% with the balanced Jacobian loss on
+DIR-Lab~\cite{vanhartenRobustDeformableImage2024}.
+The bending penalty's second derivatives make IDIR's pairs about nine times
+slower to train than IDIR$^\dagger$'s.
+
+\paragraph{Temporal-IDIR.}
+Temporal-IDIR samples 15{,}000 points per step from the union of the lung masks
+over phases, or on CCTA from the whole image, and otherwise follows its released settings: 10{,}000 steps,
+with Jacobian, chain, and signed distance weights 0.005, 0.01, and 0.05.
+Temporal-IDIR$^\dagger$ sets the chain weight to 0.
+
+\FloatBarrier
+\section{Timing}\label{app:timing}
+A pairwise method's training time per subject is its median time per pair,
+both directions included, times $2N-3$: the $N-1$ pairs from EI (or ED) to
+every other phase, and the $N-2$ consecutive pairs around the cycle not among
+them. This is 17 pairs on the lung data ($N=10$) and 37 on CCTA ($N=20$),
+against the 45 and 190 needed for every pair of phases, which a
+time-conditioned network provides. With a fixed reference phase, these pairs
+suffice for every measure of Section~\ref{sec:evaluation}.
+
+All training times were measured on one NVIDIA RTX 4090 with the graphics
+clock locked at 1{,}200\,MHz, well below its stock boost clock, and the clock
+was checked before every run, so that every method trains at the same
+clock and none is throttled. The memory clock is not locked, so
+steps limited by memory bandwidth are slowed less than those limited by
+computation.
+
+To check that locking the clock does not favor ftIDIR, we retrained every
+method at the stock clock on one subject per dataset (the pairwise methods
+on three pairs). Every method trained faster, ftIDIR the most
+(\val{stock-clock/ftidir/ratio}$\times$ its locked time, at a median of \val{stock-clock/ftidir/mhz}\,MHz)
+and the Temporal-IDIRs the least (\val{stock-clock/temporal/ratio}$\times$, at
+\val{stock-clock/temporal/mhz}\,MHz), so every speedup grew: over Temporal-IDIR, from
+\val{popi/locked-clock/speedup} to \val{popi/stock-clock/speedup}$\times$ on POPI and from \val{ccta/locked-clock/speedup} to \val{ccta/stock-clock/speedup}$\times$ on CCTA.
+
+Training times cover the training steps alone, including recording each
+step's losses. They exclude loading the
+images, preparing the masks, and computing Temporal-IDIR's signed
+distance maps.
+
+Energy was measured separately on one subject per dataset, by repeating its
+training alone under the same conditions, each run starting with the GPU at
+or below 50\,$^\circ$C. The cumulative energy counters of the GPU (NVML)
+and CPU package (Intel RAPL) were read before and after training; memory, the
+power supply and the rest of the system are not counted. Every subject
+trains for the same time, as every method takes a fixed number of steps on a
+fixed number of points, so one subject represents its dataset. ftIDIR was run
+three times on each, and its energy varied by less than 1\%; Temporal-IDIR
+was run once.
+
+\clearpage
+\section{Greedy forward selection}\label{app:greedy}
+
+\begin{figure}[htbp]
+\floatconts
+  {fig:dirlab_stages}%
+  {\caption{Landmark error, training time, and folding on DIR-Lab, as in
+  \figureref{fig:dirlab_results}, for the base network, the selection after
+  each greedy step (per subject, the mean of three seeds), and ftIDIR after
+  tuning (seed 42).}}%
+  {\includegraphics[width=\linewidth]{figures/dirlab-stages}}
+\end{figure}
+
+\begin{figure}[htbp]
+\floatconts
+  {fig:greedy_step_1}%
+  {\caption{Greedy forward selection, step 1: each feature added alone to the base,
+  as its change in landmark error (bars: mean change over cases, green if
+  lower and red if higher; whiskers: its 95\% interval over cases; gray band:
+  two standard deviations of the starting network's mean over its three seeds), training time relative to the step's start, the base,
+  and the percentage of lung voxels folded ($\det J \le 0$ by central
+  differences on the voxel grid, averaged over both directions of every
+  evaluated pair) as the mean over cases (bars) and the worst case (ticks),
+  both on log axes. Eligible features (mean change in
+  Direct over cases $\le 0$) above the dashed line; the selected feature in
+  bold. Below the solid line, the base itself and Temporal-IDIR for
+  comparison.}}%
+  {\includegraphics[width=\linewidth]{figures/greedy-step-1}}
+\end{figure}
+
+\begin{figure}[htbp]
+\floatconts
+  {fig:greedy_step_2}%
+  {\caption{Greedy forward selection, step 2: as Figure~\ref{fig:greedy_step_1},
+  each remaining feature added to annealed positional encoding (step 1).}}%
+  {\includegraphics[width=\linewidth]{figures/greedy-step-2}}
+\end{figure}
+
+\begin{figure}[htbp]
+\floatconts
+  {fig:greedy_step_3}%
+  {\caption{Greedy forward selection, step 3: each remaining
+  feature added to annealed positional encoding and exact identity (selected in
+  steps 1 and 2), as in Figure~\ref{fig:greedy_step_2}.}}%
+  {\includegraphics[width=\linewidth]{figures/greedy-step-3}}
+\end{figure}
+
+\begin{figure}[htbp]
+\floatconts
+  {fig:greedy_step_4}%
+  {\caption{Greedy forward selection, step 4: each remaining
+  feature added to annealed positional encoding, exact identity, and the cosine
+  schedule (selected in steps 1--3), as in Figure~\ref{fig:greedy_step_2}. No
+  eligible feature improves the selection by 0.05\,mm, so the selection
+  stops (Section~\ref{sec:selection}).}}%
+  {\includegraphics[width=\linewidth]{figures/greedy-step-4}}
+\end{figure}
+
+\clearpage
+\section{Hyperparameter search}\label{app:hparams}
+
+New settings are seed 42.
+Settings within 1\% of the fastest are tied: a tie keeps the previous stage's
+pick, or else the setting with the fewest changes from the base, then the
+learning rate closest to its, the lowest cycle weight, the least folding, and
+the best score. Near the pick, the feasible cycle weights and schedules, and
+learning rates of $3$--$5\cdot10^{-4}$, train in times within 0.2\% of each
+other, so this rule decides among them.
+
+\begin{figure}[htbp]
+\floatconts
+  {fig:tuning_cycle}%
+  {\caption{Hyperparameter search, stage A: the cycle loss at weight
+  $\wcyc$, constant or ramped linearly from 0 over training, added to the
+  selection (below the solid line), as in
+  Figure~\ref{fig:greedy_step_1}. Feasible settings, fastest first, are above the
+  dashed line between rows; those carried to the next stage are in bold.
+  The loss costs the same at every weight, so the four feasible settings are
+  tied. $10^{-3}$ is ccIDIR's published weight.}}%
+  {\includegraphics[width=\linewidth]{figures/tuning-cycle}}
+\end{figure}
+
+\begin{figure}[htbp]
+\floatconts
+  {fig:tuning_steps}%
+  {\caption{Hyperparameter search, stage B1: learning rates of $3$ and
+  $5 \cdot 10^{-4}$ at 5{,}000 steps for each setting tied in stage A, as in
+  Figure~\ref{fig:tuning_cycle}. Fewer steps lose 0.05 to 0.30\,mm on
+  Direct. The four feasible settings are
+  tied.}}%
+  {\includegraphics[width=\linewidth]{figures/tuning-steps}}
+\end{figure}
+
+\begin{figure}[htbp]
+\floatconts
+  {fig:tuning_network}%
+  {\caption{Hyperparameter search, stage B2: SIREN hidden layers $\times$
+  width and frequency $\omega$ at the pick of stage B1
+  (Figure~\ref{fig:tuning_steps}; $3 \times 256$, $\omega = 32$), as in
+  Figure~\ref{fig:tuning_cycle}. Smaller networks save up to 30\% of
+  the time but are infeasible, and other values of $\omega$ save no time,
+  so the pick of stage B1 is kept.}}%
+  {\includegraphics[width=\linewidth]{figures/tuning-network}}
+\end{figure}
+
+\begin{figure}[htbp]
+\floatconts
+  {fig:tuning_seeds}%
+  {\caption{Hyperparameter search, stage C: seeds 42--44 of the pick of
+  stage B2 ($3 \cdot 10^{-4}$, Figure~\ref{fig:tuning_network}) and of the
+  runner-up ($5 \cdot 10^{-4}$, Figure~\ref{fig:tuning_steps}), each and as their mean, as in
+  Figure~\ref{fig:tuning_cycle}. The two are tied in time, so the pick is
+  kept; $5 \cdot 10^{-4}$ is better by only $0.001 \pm 0.011$\,mm. Taylor
+  inference, first- or second-order, changes the score by
+  $-0.002 \pm 0.004$\,mm, and is not kept.}}%
+  {\includegraphics[width=\linewidth]{figures/tuning-seeds}}
+\end{figure}
+
+\FloatBarrier
+\clearpage
+\section{Effect of tuning on the held-out data}\label{app:tuning_held_out}
+
+\begin{table}[htbp]
+\floatconts
+  {tab:tuning_held_out}%
+  {\caption{ftIDIR before tuning (the greedy selection) and after, on the
+  held-out datasets: means over subjects, and the percentage of folded
+  voxels in the worst subject.}}%
+  {\small
+  \begin{tabular}{lrr}
+  \toprule
+  & Before Tuning & ftIDIR \\
+  \midrule
+  \multicolumn{3}{l}{\emph{POPI}} \\
+  Landmark error, direct (mm) & \val{popi/before/extreme} & \val{popi/ftidir/extreme} \\
+  Landmark error, tracked forward (mm) & \val{popi/before/forward} & \val{popi/ftidir/forward} \\
+  Landmark error, tracked reverse (mm) & \val{popi/before/reverse} & \val{popi/ftidir/reverse} \\
+  Landmark error, exhalation (mm) & \val{popi/before/sampled} & \val{popi/ftidir/sampled} \\
+  Landmark error, inhalation (mm) & \val{popi/before/inhalation} & \val{popi/ftidir/inhalation} \\
+  Folded voxels, worst subject & \val{popi/before/folded-worst} & \val{popi/ftidir/folded-worst} \\
+  Training time & \val{popi/before/time} & \val{popi/ftidir/time} \\
+  \midrule
+  \multicolumn{3}{l}{\emph{CCTA}} \\
+  Dice, direct & \val{ccta/before/extreme} & \val{ccta/ftidir/extreme} \\
+  Dice, tracked forward & \val{ccta/before/forward} & \val{ccta/ftidir/forward} \\
+  Dice, tracked reverse & \val{ccta/before/reverse} & \val{ccta/ftidir/reverse} \\
+  Dice, other phases & \val{ccta/before/sampled} & \val{ccta/ftidir/sampled} \\
+  HD95, direct (mm) & \val{ccta/before/hd95} & \val{ccta/ftidir/hd95} \\
+  HD95, tracked forward (mm) & \val{ccta/before/hd95-forward} & \val{ccta/ftidir/hd95-forward} \\
+  HD95, tracked reverse (mm) & \val{ccta/before/hd95-reverse} & \val{ccta/ftidir/hd95-reverse} \\
+  Folded voxels, worst subject & \val{ccta/before/folded-worst} & \val{ccta/ftidir/folded-worst} \\
+  Training time & \val{ccta/before/time} & \val{ccta/ftidir/time} \\
+  \bottomrule
+  \end{tabular}}
+\end{table}
+
+\clearpage
+\section{Landmark error on the lung data}\label{app:landmarks}
+
+\begin{table}[htbp]
+\floatconts
+  {tab:landmarks}%
+  {\caption{Landmark error (mm) on DIR-Lab, used for development, and POPI,
+  held out: the measures of Section~\ref{sec:evaluation}, mean $\pm$ SD over
+  subjects, as in \figureref{fig:dirlab_results,fig:popi_results}; on POPI,
+  Exhalation and Inhalation on cases 1--3 only. $^*$: baseline differs from
+  ftIDIR.}}%
+  {\small\setlength{\tabcolsep}{3.5pt}
+  \input{tables/lung-landmarks}}
+\end{table}
+
+\clearpage
+\section{CCTA by structure}\label{app:ccta_structures}
+
+Of the nine labeled structures, three are
+merged and one is excluded. The LV is evaluated together with its outflow
+tract and its papillary muscles and trabeculations, as in clinical
+measurements of LV volume. The ascending aorta is excluded: unlike the other
+structures, it lies only partly within the field of view, so its labels are
+cut at the image edge. As a check of segmentation quality, the myocardial
+volume, which should not change over the cycle, differs between ED and ES by
+\val{ccta/myo-edes}\% (median \val{ccta/myo-edes-median}\%).
+
+\begin{table}[htbp]
+\floatconts
+  {tab:ccta_structures}%
+  {\caption{CCTA by structure: Dice and 95th-percentile Hausdorff
+  distance (HD95) of the ED labels registered directly to ES (Direct in
+  \figureref{fig:ccta_results}), as the mean over the seven subjects, and
+  of the ED labels on ES before registration (Unregistered). Myo:
+  myocardium; LV, RV: left and right ventricle, the LV with its outflow
+  tract, papillary muscles and trabeculations; LA, RA: left and right
+  atrium; Root: aortic root; Mean: over structures.
+  The best method of each column in bold.}}%
+  {\small\setlength{\tabcolsep}{3.5pt}\input{tables/ccta-structures}}
+\end{table}
+
+\clearpage
+\section{Drift around the cardiac cycle}\label{app:drift}
+
+\begin{figure}[htbp]
+\floatconts
+  {fig:cycle_drift}%
+  {\caption{Drift around the cardiac cycle on the CCTA subjects: points
+  within the heart mask tracked from ED (left) or ES (right) through each
+  consecutive registration, as their mean distance from the direct
+  registration from the start phase to the phase reached, from the second
+  registration on (the first is the direct registration). Median over
+  subjects with the interquartile range, as ccIDIR's Taylor inference
+  diverges in a few pairs, on a log axis.}}%
+  {\includegraphics[width=\linewidth]{figures/cycle-drift}}
+\end{figure}
+
+\clearpage
+\section{Folding and smoothness}\label{app:smoothness}
+
+\begin{table}[htbp]
+\floatconts
+  {tab:smoothness}%
+  {\caption{Folding and smoothness on every dataset: the percentage of folded
+  voxels ($\det J\le0$) and the standard deviation of $\log\det J$ (clamped at
+  $10^{-9}$, as in Learn2Reg) within the mask, averaged over both directions
+  of each registration from EI (or ED) to every other phase, or of
+  each pair of consecutive phases around the cycle; mean over subjects, with the worst subject in parentheses.}}%
+  {\small
+  \input{tables/smoothness}}
+\end{table}

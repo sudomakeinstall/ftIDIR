@@ -1,0 +1,17 @@
+################################################
+# Structures evaluated on the cardiac CTA labels (configs/ccta_labels.txt).
+# Labels that share a name are one structure: the LV includes its outflow
+# tract (LVOT) and trabeculations (TB), as in clinical LV volumes. Unlisted
+# labels are not evaluated: the ascending aorta (AAo) lies only partly
+# within the field of view.
+# IDX   -R-  -G-  -B-  -A--  VIS MSH  LABEL
+################################################
+    0     0    0    0        0  0  0    "Bkg"
+    1   255   38    0        1  1  0    "Myo"
+    2   255  147    0        1  1  0    "LA"
+    3     0  150  255        1  1  0    "LV"
+    4   142  250    0        1  1  0    "RA"
+    5     0  253  255        1  1  0    "RV"
+    6     0  150  255        1  1  0    "LV"
+    8     0  150  255        1  1  0    "LV"
+    9   255   64  255        1  1  0    "Root"

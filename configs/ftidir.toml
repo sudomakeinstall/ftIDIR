@@ -1,0 +1,31 @@
+# ftIDIR, the final pick of the DIR-Lab tuning, written by
+# experiments/search/heldout_pick.py; give the data with --io.img.
+
+[registration.network]
+layers = [7, 256, 256, 256, 3]
+time_encoding = "periodic"
+time_omega = 1.0
+displacement = "difference"
+position_frequencies = 6
+position_anneal = 0.5
+
+[registration.train]
+epochs = 5000
+batch_size = 15000
+seed = 42
+
+[registration.regularization]
+jacobian = false
+alpha_jacobian = 0.005
+
+[registration.cycle]
+alpha = 0.1
+alpha_ramp = true
+
+[registration.optim]
+schedule = "cosine"
+lr = 0.0003
+
+[inference]
+mode = "forward"
+save_full_images = true

@@ -1,0 +1,682 @@
+# Greedy forward selection on DIR-Lab by experiments/search/greedy.py, under the
+# paper's rules (Section "Greedy forward selection"). Generated; do not edit by hand.
+# Run: uv run python -m experiments.search.greedy configs/dirlab_greedy.toml
+
+out_dir = "~/projects/2027-midl/dirlab"
+overrides = [
+  "--inference.keep_full_images", "false",
+]
+
+[io]
+# The 12-bit CT range of DIR-Lab and POPI; in the cardiac CTA, only metal
+# artefacts and noise beyond the field of view fall outside it
+intensity_clip = [-1024, 3071]
+landmarks_physical = true
+landmarks_snap = true
+
+[[subjects]]
+name = "case1"
+reference_frames = [0]
+paired_frames = [1, 2, 3, 4, 5]
+
+[subjects.io]
+img = "~/datasets/DIR-LAB/prepared/case1/image.nii.gz"
+mask = "~/datasets/DIR-LAB/prepared/case1/mask/{frame}.nii.gz"
+labels = "~/datasets/DIR-LAB/prepared/case1/mask/{frame}.nii.gz"
+landmarks = { extreme = "~/datasets/DIR-LAB/prepared/case1/landmarks/extreme/{frame}.csv", sampled = "~/datasets/DIR-LAB/prepared/case1/landmarks/sampled/{frame}.csv" }
+
+[[subjects]]
+name = "case2"
+reference_frames = [0]
+paired_frames = [1, 2, 3, 4, 5]
+
+[subjects.io]
+img = "~/datasets/DIR-LAB/prepared/case2/image.nii.gz"
+mask = "~/datasets/DIR-LAB/prepared/case2/mask/{frame}.nii.gz"
+labels = "~/datasets/DIR-LAB/prepared/case2/mask/{frame}.nii.gz"
+landmarks = { extreme = "~/datasets/DIR-LAB/prepared/case2/landmarks/extreme/{frame}.csv", sampled = "~/datasets/DIR-LAB/prepared/case2/landmarks/sampled/{frame}.csv" }
+
+[[subjects]]
+name = "case3"
+reference_frames = [0]
+paired_frames = [1, 2, 3, 4, 5]
+
+[subjects.io]
+img = "~/datasets/DIR-LAB/prepared/case3/image.nii.gz"
+mask = "~/datasets/DIR-LAB/prepared/case3/mask/{frame}.nii.gz"
+labels = "~/datasets/DIR-LAB/prepared/case3/mask/{frame}.nii.gz"
+landmarks = { extreme = "~/datasets/DIR-LAB/prepared/case3/landmarks/extreme/{frame}.csv", sampled = "~/datasets/DIR-LAB/prepared/case3/landmarks/sampled/{frame}.csv" }
+
+[[subjects]]
+name = "case4"
+reference_frames = [0]
+paired_frames = [1, 2, 3, 4, 5]
+
+[subjects.io]
+img = "~/datasets/DIR-LAB/prepared/case4/image.nii.gz"
+mask = "~/datasets/DIR-LAB/prepared/case4/mask/{frame}.nii.gz"
+labels = "~/datasets/DIR-LAB/prepared/case4/mask/{frame}.nii.gz"
+landmarks = { extreme = "~/datasets/DIR-LAB/prepared/case4/landmarks/extreme/{frame}.csv", sampled = "~/datasets/DIR-LAB/prepared/case4/landmarks/sampled/{frame}.csv" }
+
+[[subjects]]
+name = "case5"
+reference_frames = [0]
+paired_frames = [1, 2, 3, 4, 5]
+
+[subjects.io]
+img = "~/datasets/DIR-LAB/prepared/case5/image.nii.gz"
+mask = "~/datasets/DIR-LAB/prepared/case5/mask/{frame}.nii.gz"
+labels = "~/datasets/DIR-LAB/prepared/case5/mask/{frame}.nii.gz"
+landmarks = { extreme = "~/datasets/DIR-LAB/prepared/case5/landmarks/extreme/{frame}.csv", sampled = "~/datasets/DIR-LAB/prepared/case5/landmarks/sampled/{frame}.csv" }
+
+[[subjects]]
+name = "case6"
+reference_frames = [0]
+paired_frames = [1, 2, 3, 4, 5]
+
+[subjects.io]
+img = "~/datasets/DIR-LAB/prepared/case6/image.nii.gz"
+mask = "~/datasets/DIR-LAB/prepared/case6/mask/{frame}.nii.gz"
+labels = "~/datasets/DIR-LAB/prepared/case6/mask/{frame}.nii.gz"
+landmarks = { extreme = "~/datasets/DIR-LAB/prepared/case6/landmarks/extreme/{frame}.csv", sampled = "~/datasets/DIR-LAB/prepared/case6/landmarks/sampled/{frame}.csv" }
+
+[[subjects]]
+name = "case7"
+reference_frames = [0]
+paired_frames = [1, 2, 3, 4, 5]
+
+[subjects.io]
+img = "~/datasets/DIR-LAB/prepared/case7/image.nii.gz"
+mask = "~/datasets/DIR-LAB/prepared/case7/mask/{frame}.nii.gz"
+labels = "~/datasets/DIR-LAB/prepared/case7/mask/{frame}.nii.gz"
+landmarks = { extreme = "~/datasets/DIR-LAB/prepared/case7/landmarks/extreme/{frame}.csv", sampled = "~/datasets/DIR-LAB/prepared/case7/landmarks/sampled/{frame}.csv" }
+
+[[subjects]]
+name = "case8"
+reference_frames = [0]
+paired_frames = [1, 2, 3, 4, 5]
+
+[subjects.io]
+img = "~/datasets/DIR-LAB/prepared/case8/image.nii.gz"
+mask = "~/datasets/DIR-LAB/prepared/case8/mask/{frame}.nii.gz"
+labels = "~/datasets/DIR-LAB/prepared/case8/mask/{frame}.nii.gz"
+landmarks = { extreme = "~/datasets/DIR-LAB/prepared/case8/landmarks/extreme/{frame}.csv", sampled = "~/datasets/DIR-LAB/prepared/case8/landmarks/sampled/{frame}.csv" }
+
+[[subjects]]
+name = "case9"
+reference_frames = [0]
+paired_frames = [1, 2, 3, 4, 5]
+
+[subjects.io]
+img = "~/datasets/DIR-LAB/prepared/case9/image.nii.gz"
+mask = "~/datasets/DIR-LAB/prepared/case9/mask/{frame}.nii.gz"
+labels = "~/datasets/DIR-LAB/prepared/case9/mask/{frame}.nii.gz"
+landmarks = { extreme = "~/datasets/DIR-LAB/prepared/case9/landmarks/extreme/{frame}.csv", sampled = "~/datasets/DIR-LAB/prepared/case9/landmarks/sampled/{frame}.csv" }
+
+[[subjects]]
+name = "case10"
+reference_frames = [0]
+paired_frames = [1, 2, 3, 4, 5]
+
+[subjects.io]
+img = "~/datasets/DIR-LAB/prepared/case10/image.nii.gz"
+mask = "~/datasets/DIR-LAB/prepared/case10/mask/{frame}.nii.gz"
+labels = "~/datasets/DIR-LAB/prepared/case10/mask/{frame}.nii.gz"
+landmarks = { extreme = "~/datasets/DIR-LAB/prepared/case10/landmarks/extreme/{frame}.csv", sampled = "~/datasets/DIR-LAB/prepared/case10/landmarks/sampled/{frame}.csv" }
+
+[[methods]]
+name = "ft_base_seed42"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+
+[[methods]]
+name = "ft_base_seed43"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.train.seed", "43",
+]
+
+[[methods]]
+name = "ft_base_seed44"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.train.seed", "44",
+]
+
+[[methods]]
+name = "ft_schedule_cosine"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.optim.schedule", "cosine",
+]
+
+[[methods]]
+name = "ft_schedule_step_750"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.optim.schedule", "step",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+]
+
+[[methods]]
+name = "ft_skip_connection"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.skip_connection", "true",
+]
+
+[[methods]]
+name = "ft_layers_5x512"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.layers", "[7, 512, 512, 512, 512, 512, 3]",
+]
+
+[[methods]]
+name = "ft_output_init_small"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.output_init", "small",
+]
+
+[[methods]]
+name = "ft_frame_weights_6"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.train.frame_weights", "[6, 1, 1, 1, 1, 6, 1, 1, 1, 1]",
+]
+
+[[methods]]
+name = "ft_chain_1e-2"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.chain.alpha", "1e-2",
+]
+
+[[methods]]
+name = "ft_distance_5e-2"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.distance.alpha", "5e-2",
+  "--registration.distance.clip_mm", "50",
+]
+
+[[methods]]
+name = "ft_displacement_difference"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.displacement", "difference",
+]
+
+[[methods]]
+name = "ft_cycle_1e-3"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.cycle.alpha", "1e-3",
+]
+
+[[methods]]
+name = "ft_jacobian_targets"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.regularization.jacobian", "true",
+  "--registration.regularization.jacobian_targets", "true",
+]
+
+[[methods]]
+name = "ft_jacobian"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.regularization.jacobian", "true",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_seed43"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.train.seed", "43",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_seed44"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.train.seed", "44",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_schedule_cosine"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.optim.schedule", "cosine",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_schedule_step_750"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.optim.schedule", "step",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_skip_connection"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.skip_connection", "true",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_layers_5x512"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.layers", "[7, 512, 512, 512, 512, 512, 3]",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_output_init_small"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.output_init", "small",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_frame_weights_6"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.train.frame_weights", "[6, 1, 1, 1, 1, 6, 1, 1, 1, 1]",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_chain_1e-2"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.chain.alpha", "1e-2",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_distance_5e-2"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.distance.alpha", "5e-2",
+  "--registration.distance.clip_mm", "50",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_cycle_1e-3"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.cycle.alpha", "1e-3",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_jacobian_targets"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.regularization.jacobian", "true",
+  "--registration.regularization.jacobian_targets", "true",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_jacobian"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.regularization.jacobian", "true",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_seed43"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.train.seed", "43",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_seed44"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.train.seed", "44",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_step_750"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "step",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_skip_connection"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.network.skip_connection", "true",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_layers_5x512"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.network.layers", "[7, 512, 512, 512, 512, 512, 3]",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_output_init_small"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.network.output_init", "small",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_frame_weights_6"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.train.frame_weights", "[6, 1, 1, 1, 1, 6, 1, 1, 1, 1]",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_chain_1e-2"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.chain.alpha", "1e-2",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_distance_5e-2"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.distance.alpha", "5e-2",
+  "--registration.distance.clip_mm", "50",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_cycle_1e-3"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.cycle.alpha", "1e-3",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_jacobian_targets"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.regularization.jacobian", "true",
+  "--registration.regularization.jacobian_targets", "true",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_jacobian"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.regularization.jacobian", "true",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_seed43"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.train.seed", "43",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_seed44"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.train.seed", "44",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_skip_connection"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.network.skip_connection", "true",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_layers_5x512"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.network.layers", "[7, 512, 512, 512, 512, 512, 3]",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_output_init_small"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.network.output_init", "small",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_frame_weights_6"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.train.frame_weights", "[6, 1, 1, 1, 1, 6, 1, 1, 1, 1]",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_chain_1e-2"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.chain.alpha", "1e-2",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_distance_5e-2"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.distance.alpha", "5e-2",
+  "--registration.distance.clip_mm", "50",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_cycle_1e-3"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.cycle.alpha", "1e-3",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_jacobian_targets"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.regularization.jacobian", "true",
+  "--registration.regularization.jacobian_targets", "true",
+]
+
+[[methods]]
+name = "ft_position_frequencies_6_anneal_5e-1_displacement_difference_schedule_cosine_jacobian"
+kind = "sequence"
+config = "configs/dirlab_ft_base.toml"
+overrides = [
+  "--registration.network.position_frequencies", "6",
+  "--registration.network.position_anneal", "0.5",
+  "--registration.network.displacement", "difference",
+  "--registration.optim.schedule", "cosine",
+  "--registration.regularization.jacobian", "true",
+]

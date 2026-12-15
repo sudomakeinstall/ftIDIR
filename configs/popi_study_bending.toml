@@ -1,0 +1,95 @@
+# Variant of popi_study.toml: IDIR with its published bending energy in
+# place of the Jacobian loss.
+
+out_dir = "~/projects/2027-midl/popi"
+overrides = ["--inference.keep_full_images", "false"]
+
+[io]
+# The 12-bit CT range of DIR-Lab and POPI; in the cardiac CTA, only metal
+# artefacts and noise beyond the field of view fall outside it
+intensity_clip = [-1024, 3071]
+landmarks_physical = true
+landmarks_snap = false
+
+[[subjects]]
+name = "case1"
+reference_frames = [0]
+paired_frames = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+tracking = true
+
+[subjects.io]
+img = "~/datasets/POPI/prepared/case1/image.nii.gz"
+mask = "~/datasets/POPI/prepared/case1/mask/{frame}.nii.gz"
+labels = "~/datasets/POPI/prepared/case1/mask/{frame}.nii.gz"
+landmarks = { extreme = "~/datasets/POPI/prepared/case1/landmarks/extreme/{frame}.csv", sampled = "~/datasets/POPI/prepared/case1/landmarks/sampled/{frame}.csv" }
+
+[[subjects]]
+name = "case2"
+reference_frames = [0]
+paired_frames = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+tracking = true
+
+[subjects.io]
+img = "~/datasets/POPI/prepared/case2/image.nii.gz"
+mask = "~/datasets/POPI/prepared/case2/mask/{frame}.nii.gz"
+labels = "~/datasets/POPI/prepared/case2/mask/{frame}.nii.gz"
+landmarks = { extreme = "~/datasets/POPI/prepared/case2/landmarks/extreme/{frame}.csv", sampled = "~/datasets/POPI/prepared/case2/landmarks/sampled/{frame}.csv" }
+
+[[subjects]]
+name = "case3"
+reference_frames = [0]
+paired_frames = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+tracking = true
+
+[subjects.io]
+img = "~/datasets/POPI/prepared/case3/image.nii.gz"
+mask = "~/datasets/POPI/prepared/case3/mask/{frame}.nii.gz"
+labels = "~/datasets/POPI/prepared/case3/mask/{frame}.nii.gz"
+landmarks = { extreme = "~/datasets/POPI/prepared/case3/landmarks/extreme/{frame}.csv", sampled = "~/datasets/POPI/prepared/case3/landmarks/sampled/{frame}.csv" }
+
+[[subjects]]
+name = "case4"
+reference_frames = [0]
+paired_frames = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+tracking = true
+
+[subjects.io]
+img = "~/datasets/POPI/prepared/case4/image.nii.gz"
+mask = "~/datasets/POPI/prepared/case4/mask/{frame}.nii.gz"
+labels = "~/datasets/POPI/prepared/case4/mask/{frame}.nii.gz"
+landmarks = { extreme = "~/datasets/POPI/prepared/case4/landmarks/extreme/{frame}.csv" }
+
+[[subjects]]
+name = "case5"
+reference_frames = [0]
+paired_frames = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+tracking = true
+
+[subjects.io]
+img = "~/datasets/POPI/prepared/case5/image.nii.gz"
+mask = "~/datasets/POPI/prepared/case5/mask/{frame}.nii.gz"
+labels = "~/datasets/POPI/prepared/case5/mask/{frame}.nii.gz"
+landmarks = { extreme = "~/datasets/POPI/prepared/case5/landmarks/extreme/{frame}.csv" }
+
+[[subjects]]
+name = "case6"
+reference_frames = [0]
+paired_frames = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+tracking = true
+
+[subjects.io]
+img = "~/datasets/POPI/prepared/case6/image.nii.gz"
+mask = "~/datasets/POPI/prepared/case6/mask/{frame}.nii.gz"
+labels = "~/datasets/POPI/prepared/case6/mask/{frame}.nii.gz"
+landmarks = { extreme = "~/datasets/POPI/prepared/case6/landmarks/extreme/{frame}.csv" }
+
+[[methods]]
+name = "pairwise_idir_bending"
+kind = "pairwise"
+config = "configs/dirlab_pair.toml"
+overrides = [
+  "--registration.regularization.jacobian", "false",
+  "--registration.regularization.bending", "true",
+  "--registration.cycle.alpha", "0",
+  "--inference.mode", "forward",
+]

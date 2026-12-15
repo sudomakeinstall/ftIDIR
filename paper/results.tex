@@ -1,0 +1,117 @@
+\begin{figure}[htbp]
+\floatconts
+  {fig:dirlab_results}%
+  {\caption{Landmark error, training time, and folding on DIR-Lab, used
+  for development: the baselines and ftIDIR; hatched ($\dagger$): IDIR with
+  the balanced Jacobian loss and Temporal-IDIR without its chain loss. The
+  selection's steps are shown in \figureref{fig:dirlab_stages}. Left: the measures of
+  Section~\ref{sec:evaluation}, mean over subjects with one standard
+  deviation (values in Appendix~\ref{app:landmarks}), clipped at 3\,mm ($\uparrow$: mean + SD); IDIR$^\dagger$ fails on cases 6 and 7 (Direct: 13.2
+  and 7.4\,mm; Appendix~\ref{app:implementation}). $*$: baseline differs from ftIDIR. Middle: training time
+  per subject, on a log axis; the pairwise methods' is $2N-3$ pairs times the median time per
+  pair. Right: folded voxels, mean over subjects (bars) and worst subject
+  (ticks). Unregistered: \val{dirlab/unregistered/extreme}
+  (Direct), \val{dirlab/unregistered/sampled}\,mm (Exhalation).}}%
+  {\includegraphics[width=\linewidth]{figures/dirlab-results}}
+\end{figure}
+
+\section{Results}\label{sec:results}
+
+\subsection{Selection and tuning on DIR-Lab}\label{sec:outcome}
+
+Greedy forward selection adds the annealed positional encoding, exact
+identity, and cosine schedule in steps 1--3, then halts at step 4; the mean
+landmark error decreases at each step from 2.46\,mm (the base) to 1.67, 1.26, and
+1.17\,mm, over four measures and three seeds (\figureref{fig:dirlab_stages};
+Appendix~\ref{app:greedy}).
+Temporal-IDIR's 6:1 phase weights, though ineligible
+(\sectionref{sec:selection}), would not have won any step. The tuning adds the cycle loss at $\wcyc=0.1$, ramped, and halves the
+steps at three times the learning rate, for $0.80\times$ the selection's
+training time over three seeds; Taylor inference of either order does not
+improve the score and is discarded (Appendix~\ref{app:hparams}).
+
+
+\begin{figure}[t]
+\floatconts
+  {fig:popi_results}%
+  {\caption{Landmark error, training time, and folding on POPI, held out,
+  as in \figureref{fig:dirlab_results} but up to 2\,mm; Exhalation and Inhalation on cases
+  1--3 only. IDIR fails on case 4 (Direct: 30.4\,mm;
+  Appendix~\ref{app:implementation}). Unregistered: \val{popi/unregistered/extreme}
+  (Direct), \val{popi/unregistered/sampled} (Exhalation),
+  \val{popi/unregistered/inhalation}\,mm (Inhalation).}}%
+  {\includegraphics[width=\linewidth]{figures/popi-results}}
+\end{figure}
+
+\subsection{Lung CT}\label{sec:lung}
+
+On POPI, ftIDIR's direct landmark error and
+its error on the other phases do not differ significantly from any
+baseline's (direct: \val{popi/ftidir/extreme} vs \val{popi/temporal/extreme}\,mm
+for Temporal-IDIR; \figureref{fig:popi_results}). Tracked through
+consecutive phases, it is significantly more accurate than every baseline
+in reverse (\val{popi/ftidir/reverse} vs \val{popi/temporal/reverse}\,mm
+for Temporal-IDIR), and than both Temporal-IDIRs and IDIR$^\dagger$ forward
+(\val{popi/ftidir/forward} vs \val{popi/temporal/forward}\,mm), as on
+DIR-Lab (\figureref{fig:dirlab_results}). It trains in \val{popi/ftidir/time} per subject,
+against \val{popi/temporal/time} for Temporal-IDIR
+(\val{popi/speedup}$\times$ faster) and \val{popi/temporal-no-chain/time}
+without its chain loss (\val{popi/speedup-no-chain}$\times$), which
+changes Temporal-IDIR's accuracy little. It folds the fewest voxels:
+\val{popi/ftidir/folded-worst} in the worst subject, against
+\val{popi/temporal/folded-worst} for Temporal-IDIR. See \figureref{fig:tracking} for
+representative registrations.
+
+\begin{figure}[t]
+\floatconts
+  {fig:ccta_results}%
+  {\caption{Dice, HD95, training time, and folding on CCTA, as in
+  \figureref{fig:dirlab_results}; HD95: mean over structures; dashed: value
+  before registration. Tracked: ED to ES phase by phase, forward or in
+  reverse. Other Phases: the ED labels registered to every other phase.}}%
+  {\includegraphics[width=\linewidth]{figures/ccta-results}}
+\end{figure}
+
+\subsection{CCTA}\label{sec:ccta}
+
+On CCTA (\figureref{fig:ccta_results}), ftIDIR's Dice from ED to ES is
+significantly higher than both Temporal-IDIRs' when tracked
+(\val{ccta/ftidir/forward} vs \val{ccta/temporal/forward} for
+Temporal-IDIR) but not directly (\val{ccta/ftidir/extreme} vs
+\val{ccta/temporal/extreme}), and does not differ from the pairwise
+methods'. Its HD95 registered directly is significantly lower than every
+baseline's (\val{ccta/ftidir/hd95} vs \val{ccta/temporal/hd95}\,mm for
+Temporal-IDIR and \val{ccta/idir/hd95}\,mm for IDIR); tracked, it is lower
+than Temporal-IDIR's in reverse (\val{ccta/ftidir/hd95-reverse} vs
+\val{ccta/temporal/hd95-reverse}\,mm) and otherwise does not differ from any
+baseline's (\val{ccta/idir/hd95-forward}\,mm forward for IDIR). Tuning trades some accuracy here (Dice
+\val{ccta/before/extreme} to \val{ccta/ftidir/extreme}; HD95
+\val{ccta/before/hd95} to \val{ccta/ftidir/hd95}\,mm) for far less folding
+(\val{ccta/before/folded-worst} to \val{ccta/ftidir/folded-worst}, worst subject)
+and shorter training (\val{ccta/before/time} to \val{ccta/ftidir/time};
+Appendix~\ref{app:tuning_held_out}).
+Over 20 phases, the speedup grows to
+\val{ccta/speedup}$\times$ (\val{ccta/speedup-no-chain}$\times$ over
+Temporal-IDIR$^\dagger$), and ftIDIR folds
+\val{ccta/ftidir/folded-worst} of voxels in the worst subject, against
+\val{ccta/temporal/folded-worst} for Temporal-IDIR. Tracked once around the cycle from ED, its points end a
+median \val{ccta/ftidir/drift-ed}\,mm from their direct registration,
+against \val{ccta/temporal/drift-ed}\,mm for Temporal-IDIR and
+\val{ccta/temporal-no-chain/drift-ed}\,mm without its chain loss, and
+\val{ccta/idir/drift-ed}--\val{ccta/idir-jacobian/drift-ed}\,mm for the
+pairwise methods (Appendix~\ref{app:drift}).
+
+
+\begin{figure}[htbp]
+\floatconts
+  {fig:tracking}%
+  {\caption{The moving image, EI (POPI case 3, coronal slice through its
+  fastest-moving landmark) or ED (one CCTA subject, four-chamber plane
+  through the ED mitral annulus), and the fixed image, EE or ES, then the
+  moving image warped by each method phase by phase to the fixed one
+  (Tracked Forward), under its grid of 21 cells across. Where tracking
+  succeeds, the warped image matches the fixed one and the grid stays on
+  the anatomy. On DIR-Lab and POPI, no method was trained outside the
+  lungs.}}%
+  {\includegraphics[width=\linewidth]{figures/tracking}}
+\end{figure}

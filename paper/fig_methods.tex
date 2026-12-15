@@ -1,0 +1,205 @@
+% \mlp{box style}{label}{input offsets}{hidden offsets}{output offsets}
+%   {input braces top/bottom/label}{output braces top/bottom/label}
+%   {hidden layers}{box half-height}, drawn from the origin of its scope;
+%   hidden layer k is at x = 0.6 + \layerstep (k-1), the output 0.6 past the last.
+\newcommand{\layerstep}{0.7}
+% \mlpinputs{style}{input offsets}{hidden offsets} and \mlpoutputs{style}
+%   {hidden offsets}{output offsets}: the connections into the first hidden
+%   layer and out of the last, of the \mlp drawing them
+\newcommand{\mlpinputs}[3]{%
+  \foreach \i in {#2} {\foreach \h in {#3} {\draw[#1] (0, \i) -- (0.6, \h);}}}
+\newcommand{\mlpoutputs}[3]{%
+  \foreach \i in {#2} {\foreach \h in {#3} {\draw[#1] (\last, \i) -- (\outx, \h);}}}
+\newcommand{\mlp}[9]{%
+  \pgfmathsetmacro{\last}{0.6 + \layerstep*(#8-1)}
+  \pgfmathsetmacro{\outx}{\last + 0.6}
+  \path[#1, rounded corners=3pt] (0.4, -#9) rectangle (\last+0.2, #9);
+  \node[above, font=\footnotesize] at ({(\last+0.6)/2}, #9) {#2};
+  % Connections gray outside the box and faint white inside it, meeting just
+  % inside its rounded outline, over which both pass unbroken; the outer clip
+  % leaves the picture's size
+  \begin{scope}[overlay, even odd rule, rounded corners=3pt]
+    \clip (-1, -#9-1) rectangle (\outx+1, #9+1)
+      ($(0.4, -#9)+(0.4pt, 0.4pt)$) rectangle ($(\last+0.2, #9)-(0.4pt, 0.4pt)$);
+    \mlpinputs{edge}{#3}{#4}
+    \mlpoutputs{edge}{#4}{#5}
+  \end{scope}
+  \begin{scope}[rounded corners=3pt]
+    \clip ($(0.4, -#9)+(0.4pt, 0.4pt)$) rectangle ($(\last+0.2, #9)-(0.4pt, 0.4pt)$);
+    \mlpinputs{inner edge}{#3}{#4}
+    \ifnum#8>1
+      \foreach \k in {1,...,\numexpr#8-1\relax} {
+        \pgfmathsetmacro{\a}{0.6 + \layerstep*(\k-1)}
+        \foreach \i in {#4} {\foreach \h in {#4} {
+          \draw[inner edge] (\a, \i) -- (\a+\layerstep, \h);}}}
+    \fi
+    \mlpoutputs{inner edge}{#4}{#5}
+  \end{scope}
+  \foreach \k in {1,...,#8} {
+    \pgfmathsetmacro{\a}{0.6 + \layerstep*(\k-1)}
+    \foreach \i in {#4} {\node[neuron] at (\a, \i) {};}}
+  \foreach \i in {#3} {\node[neuron] at (0, \i) {};}
+  \foreach \i in {#5} {\node[neuron] at (\outx, \i) {};}
+  \foreach \t/\b/\lab in {#6} {
+    \draw[group] (-0.15, \b) -- node[left=3pt] {\lab} (-0.15, \t);}
+  \foreach \t/\b/\lab in {#7} {
+    \draw[group] (\outx+0.15, \t) -- node[right=3pt] {\lab} (\outx+0.15, \b);}
+}
+% Frames on a ring; the target frame and the self-registration of panel (c) at
+% fractions of the cycle, rounded to the nearest frame.
+\newcommand{\nframes}{8}
+\newcommand{\esfraction}{0.4}
+\newcommand{\pairbend}{8}
+\newcommand{\framesetup}{%
+  \pgfmathtruncatemacro{\nlast}{\nframes - 1}
+  \pgfmathtruncatemacro{\nes}{round(\esfraction * \nframes)}
+  \pgfmathtruncatemacro{\nself}{round(\nframes / 8)}
+}
+% \ring{name prefix}{frame 0 label}{target frame label}
+\newcommand{\ring}[3]{%
+  \foreach \k in {0, ..., \nlast} {
+    \coordinate (#1\k) at ({90 - 360 / \nframes * \k}:1.45);}
+  \radial{#1}{0}{#2}
+  \radial{#1}{\nes}{#3}
+}
+% \radial{name prefix}{frame}{label}, placed outward from the frame node, its
+% near side facing the node
+\newcommand{\radial}[3]{%
+  \pgfmathsetmacro{\radang}{90 - 360 / \nframes * #2}
+  \node[font=\scriptsize, anchor=\radang + 180, inner sep=1pt]
+    at ($(#1#2) + (\radang:3.6mm)$) {#3};
+}
+% Frame nodes labeled by their time in the cycle, in percent
+\newcommand{\frames}[1]{%
+  \foreach \k in {0, ..., \nlast} {
+    \pgfmathtruncatemacro{\pct}{round(100 * \k / \nframes)}
+    \node[frame] at (#1\k) {\pct\%};}
+}
+% \chainsteps{name prefix}{from}{to}{direction}{color}: one-frame steps from
+% frame from to frame to going forward (1) or backward (-1) around the ring
+\newcommand{\chainsteps}[5]{%
+  \pgfmathtruncatemacro{\steps}{mod(#4 * (#3 - #2) + \nframes, \nframes)}
+  \foreach \s in {1, ..., \steps} {
+    \pgfmathtruncatemacro{\stepfrom}{mod(#2 + #4 * (\s - 1) + \nframes, \nframes)}
+    \pgfmathtruncatemacro{\stepto}{mod(#2 + #4 * \s + \nframes, \nframes)}
+    \draw[reg, #5, line width=0.9pt, shorten <=3.1mm, shorten >=3.1mm]
+      (#1\stepfrom) -- (#1\stepto);}
+}
+% Columns of the frame rings (a) to (c), and the heights of the networks above
+% them and of the rings
+\newcommand{\cola}{0}
+\newcommand{\colb}{7.0}
+\newcommand{\colc}{14.0}
+\newcommand{\rownet}{4.4}
+% \swatch{color}: a method's color beside its name
+\newcommand{\swatch}[1]{\textcolor{#1}{\rule{1.4ex}{1.4ex}}\,}
+% Left end of a network schematic with h hidden layers centered at x
+\newcommand{\netleft}[2]{#1 - 0.6 - 0.5 * \layerstep * (#2 - 1)}
+\begin{figure}[t]
+\floatconts
+  {fig:methods}%
+  {\caption{From pairwise to temporal implicit registration: each method's
+  network (top) and the phase pairs it registers (bottom). Arrows are
+  registrations. Dark: the target registration; medium: those a consistency
+  loss couples to it (its inverse, or a chain of consecutive steps), dashed
+  if from the same network, solid if from separate ones. Light lines: the pairs one network covers.
+  (a)~IDIR trains one network per pair and direction, $N(N-1)$ for all pairs
+  of $N$ phases; ccIDIR trains the reverse network jointly, coupled by a
+  cycle loss.
+  (b)~Temporal-IDIR registers every pair with one larger network and a chain
+  loss.
+  (c)~ftIDIR does so at the network size of (a), with a cycle loss and exact
+  identity ($\equiv0$).}}%
+  {\begin{tikzpicture}[
+    font=\small, x=0.8cm, y=0.8cm,
+    neuron/.style={circle, draw, fill=white, inner sep=0pt,
+      minimum size=1.8mm},
+    edge/.style={black!18, line width=0.3pt},
+    inner edge/.style={white, opacity=0.5, line width=0.3pt},
+    group/.style={decorate, decoration={brace, amplitude=3pt}},
+    panel/.style={font=\footnotesize\bfseries},
+    layers/.style={yscale=1.375},
+    skip/.style={-{Stealth[length=1.5mm]}, black!60, line width=0.5pt,
+      rounded corners=4pt},
+    frame/.style={circle, draw, fill=white, inner sep=0pt,
+      minimum size=6mm, font=\tiny},
+    reg/.style={-{Stealth[length=1.4mm, width=1.1mm]}, line width=0.5pt,
+      shorten <=3.2mm, shorten >=3.2mm},
+  ]
+  \framesetup
+  % Each method's network, in its color in the results figures, above the frame
+  % pairs it registers; (a) is split between IDIR and ccIDIR
+  \begin{scope}[shift={({\netleft{\cola}{3}}, \rownet)}, layers]
+    \foreach \k/\shade in {3/55, 2/75, 1/100} {
+      \path[fill=idir!\shade, draw=white, line width=0.6pt, rounded corners=3pt]
+        (0.4+0.05*\k, -0.395+0.12*\k) rectangle (0.8+2*\layerstep+0.05*\k, 0.395+0.12*\k);}
+    \begin{scope}
+      \clip[rounded corners=3pt] (0.4, -0.395) rectangle (0.8+2*\layerstep, 0.395);
+      \fill[idir] (0.4, -0.395) rectangle (0.8+2*\layerstep, 0.395);
+      \fill[ccidir] (0.4, -0.395) -- (0.8+2*\layerstep, 0.395)
+        -- (0.8+2*\layerstep, -0.395) -- cycle;
+    \end{scope}
+    \mlp{draw=white, line width=0.6pt}{}
+      {0.25, 0, -0.25}{0.25, 0, -0.25}{0.25, 0, -0.25}
+      {0.25/-0.25/$\pos$}{0.25/-0.25/$\disp$}{3}{0.395}
+  \end{scope}
+  \begin{scope}[shift={({\netleft{\colb}{5}}, \rownet)}, layers]
+    \mlp{fill=temporalidir}{}
+      {1.1, 0.875, 0.65, 0.35, 0.125, -0.1, -0.4, -0.625, -0.925, -1.15}
+      {0.625, 0.375, 0.125, -0.125, -0.375, -0.625}
+      {0.25, 0, -0.25}
+      {1.1/0.65/$\pos$, 0.35/-0.1/$\penc(\pos)$,
+        -0.4/-0.625/$\enc(t_{\fix})$, -0.925/-1.15/$\enc(t_{\mov})$}
+      {0.25/-0.25/$\disp$}{5}{0.77}
+    \draw[skip] (0, -1.35) -- node[below, font=\scriptsize] {skip}
+      (0.6+2.5*\layerstep, -1.35) -- (0.6+2.5*\layerstep, -0.77);
+  \end{scope}
+  \begin{scope}[shift={({\netleft{\colc}{3}}, \rownet)}, layers]
+    \mlp{fill=ftidir}{}
+      {1.1, 0.875, 0.65, 0.35, 0.125, -0.1, -0.4, -0.625, -0.925, -1.15}
+      {0.25, 0, -0.25}
+      {0.25, 0, -0.25}
+      {1.1/0.65/$\pos$, 0.35/-0.1/$\penc(\pos)$,
+        -0.4/-0.625/$\enc(t_{\fix})$, -0.925/-1.15/$\enc(t_{\mov})$}
+      {0.25/-0.25/$\out$}{3}{0.395}
+  \end{scope}
+  % (a) IDIR and ccIDIR
+  \begin{scope}[shift={(\cola, 0)}]
+    \ring{a}{$\fix$}{$\mov$}
+    \draw[reg, black, line width=0.9pt] (a0) to[bend left=\pairbend] (a\nes);
+    \draw[reg, black!55, line width=0.9pt] (a\nes) to[bend left=\pairbend] (a0);
+    \frames{a}
+    \node[panel] at (0, -2.4) {(a) \swatch{idir}IDIR and \swatch{ccidir}ccIDIR};
+  \end{scope}
+  % (b) Temporal-IDIR
+  \begin{scope}[shift={(\colb, 0)}]
+    \ring{b}{$\fix$}{$\mov$}
+    \foreach \i in {0, ..., \nlast} {\foreach \j in {0, ..., \nlast} {
+      \ifnum\i<\j
+        \draw[black!18, line width=0.4pt] (b\i) -- (b\j);
+      \fi}}
+    \chainsteps{b}{0}{\nes}{1}{black!55, dash pattern=on 1.2pt off 0.9pt}
+    \chainsteps{b}{0}{\nes}{-1}{black!55, dash pattern=on 1.2pt off 0.9pt}
+    \draw[reg, black, line width=0.9pt] (b0) -- (b\nes);
+    \frames{b}
+    \node[panel] at (0, -2.4) {(b) \swatch{temporalidir}Temporal-IDIR};
+  \end{scope}
+  % (c) ftIDIR
+  \begin{scope}[shift={(\colc, 0)}]
+    \ring{c}{$\fix$}{$\mov$}
+    \foreach \i in {0, ..., \nlast} {\foreach \j in {0, ..., \nlast} {
+      \ifnum\i<\j
+        \draw[black!18, line width=0.4pt] (c\i) -- (c\j);
+      \fi}}
+    \draw[reg, black, line width=0.9pt] (c0) to[bend left=\pairbend] (c\nes);
+    \draw[reg, black!55, line width=0.9pt, dash pattern=on 1.2pt off 0.9pt]
+      (c\nes) to[bend left=\pairbend] (c0);
+    \pgfmathsetmacro{\ang}{90 - 360 / \nframes * \nself}
+    \draw[reg, black!45] (c\nself) .. controls +(\ang + 30:1.3) and +(\ang - 30:1.3) .. (c\nself);
+    \frames{c}
+    \node[font=\scriptsize, anchor=\ang + 180, inner sep=1pt]
+      at ($(c\nself) + (\ang:8.6mm)$) {$\equiv 0$};
+    \node[panel] at (0, -2.4) {(c) \swatch{ftidir}ftIDIR};
+  \end{scope}
+  \end{tikzpicture}}
+\end{figure}
