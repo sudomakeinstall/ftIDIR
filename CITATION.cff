@@ -1,0 +1,47 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper below."
+title: "Fast Temporal-IDIR (ftIDIR)"
+version: 0.1.0
+license: MIT
+repository-code: "https://github.com/sudomakeinstall/ftIDIR"
+authors:
+  - family-names: Vigneault
+    given-names: Davis Marc
+    orcid: "https://orcid.org/0000-0003-3798-9812"
+  - family-names: Kerschbaumer
+    given-names: Nina Maria
+    orcid: "https://orcid.org/0009-0004-4372-6984"
+  - family-names: Sillett
+    given-names: Charles
+    orcid: "https://orcid.org/0000-0003-2930-7818"
+  - family-names: Mistelbauer
+    given-names: Gabriel
+    orcid: "https://orcid.org/0000-0003-2333-5404"
+  - family-names: Sandfort
+    given-names: Veit
+    orcid: "https://orcid.org/0000-0001-7218-9306"
+  - family-names: Fleischmann
+    given-names: Dominik
+    orcid: "https://orcid.org/0000-0003-0715-0952"
+preferred-citation:
+  type: article
+  title: "Fast 4D Image Registration with Time-Conditioned Implicit Neural Representations"
+  year: 2026
+  doi: "10.48550/arXiv.2612.27099"
+  url: "https://arxiv.org/abs/2612.27099"
+  identifiers:
+    - type: other
+      value: "arXiv:2612.27099"
+  authors:
+    - family-names: Vigneault
+      given-names: Davis Marc
+    - family-names: Kerschbaumer
+      given-names: Nina Maria
+    - family-names: Sillett
+      given-names: Charles
+    - family-names: Mistelbauer
+      given-names: Gabriel
+    - family-names: Sandfort
+      given-names: Veit
+    - family-names: Fleischmann
+      given-names: Dominik

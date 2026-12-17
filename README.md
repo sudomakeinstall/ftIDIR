@@ -1,5 +1,7 @@
 # Fast Temporal-IDIR (ftIDIR)
 
+[![arXiv](https://img.shields.io/badge/arXiv-2612.27099-b31b1b.svg)](https://arxiv.org/abs/2612.27099)
+
 Fast Temporal-IDIR (ftIDIR) registers every frame pair of a 4D image with one implicit neural representation (INR), conditioned on the source and target times. Pairwise methods train one network, or one pair of networks, per frame pair; ftIDIR trains one per sequence, in a fraction of Temporal-IDIR's time.
 
 Baselines:
@@ -105,6 +107,22 @@ uv run ruff check && uv run ruff format --check
 
 - **[DIR-Lab 4D CT](https://med.emory.edu/departments/radiation-oncology/research-laboratories/deformable-image-registration/index.html)**: Castillo et al., *Phys. Med. Biol.* 54:1849–1870 (2009); Castillo et al., *Phys. Med. Biol.* 55:305–327 (2010).
 - **[POPI](https://www.creatis.insa-lyon.fr/rio/popi-model)**: Vandemeulebroucke et al., *Med. Phys.* 38(1):166–178 (2011).
+
+## Citation
+
+If you use this code, please cite the [paper](https://arxiv.org/abs/2612.27099):
+
+```bibtex
+@misc{vigneault2026ftidir,
+  title         = {Fast {4D} Image Registration with Time-Conditioned Implicit Neural Representations},
+  author        = {Vigneault, Davis Marc and Kerschbaumer, Nina Maria and Sillett, Charles and Mistelbauer, Gabriel and Sandfort, Veit and Fleischmann, Dominik},
+  year          = {2026},
+  eprint        = {2612.27099},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV},
+  doi           = {10.48550/arXiv.2612.27099}
+}
+```
 
 ## License
 
